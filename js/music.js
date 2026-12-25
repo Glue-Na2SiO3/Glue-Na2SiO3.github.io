@@ -1,145 +1,202 @@
+/* music.js - meting player with fallback endpoints */
+var server = "netease";
+var type = "playlist";
+var id = "7452421335";
 
-var server = "netease"; //netease: 网易云音乐; tencent: QQ音乐; kugou: 酷狗音乐; xiami: 虾米; kuwo: 酷我
-var type = "playlist"; //song: 单曲; playlist: 歌单; album: 唱片
-var id = "7452421335"; //封面 ID / 单曲 ID / 歌单 ID
+var metingApis = [
+    "https://api.injahow.cn/meting/?",
+    "https://api.i-meto.com/meting/api?"
+];
+var metingQuery = "server=" + server + "&type=" + type + "&id=" + id;
+var musicPlayer = null;
 
-$.ajax({
-    url: "https://api.injahow.cn/meting/?server=" + server + "&type=" + type + "&id=" + id,
-    type: "GET",
-    dataType: "JSON",
-    timeout: 10000,
-    success: function (data) {
-        const ap = new APlayer({
-            container: document.getElementById('aplayer'),
-            order: 'random',
-            preload: 'auto',
-            listMaxHeight: '336px',
-            volume: '0.5',
-            mutex: true,
-            lrcType: 3,
-            audio: data,
+function showMusicError() {
+    $("#aplayer").html(
+        '<div style="text-align:center;padding:28px 16px;color:var(--muted);font-size:.88rem;line-height:2">' +
+        '音乐服务暂时不可用，去网易云收听吧<br>' +
+        '<a href="https://music.163.com/playlist?id=' + id + '" target="_blank" rel="noopener" style="color:var(--accent)">打开歌单 →</a>' +
+        '</div>'
+    );
+    if (typeof iziToast !== 'undefined') {
+        iziToast.info({
+            timeout: 6000,
+            icon: "fa-solid fa-circle-exclamation",
+            displayMode: 'replace',
+            message: '音乐接口暂时不可用，已提供歌单外链'
         });
+    }
+}
 
-        /* 底栏歌词 */
-        setInterval(function () {
-            var lrc = $("<span class='lrc-show'></span>");
-            lrc.append($("<i class='fa-solid fa-music'></i>")).append(document.createTextNode(' ' + $(".aplayer-lrc-current").text() + ' ')).append($("<i class='fa-solid fa-music'></i>"));
-            $("#lrc").empty().append(lrc);
-        }, 500);
+function initMusicPlayer(data) {
+    const ap = new APlayer({
+        container: document.getElementById('aplayer'),
+        order: 'random',
+        preload: 'auto',
+        listMaxHeight: '336px',
+        volume: '0.5',
+        mutex: true,
+        lrcType: 3,
+        audio: data
+    });
+    musicPlayer = ap;
 
-        /* 音乐通知及控制 */
-        ap.on('play', function () {
-            music = $(".aplayer-title").text() + $(".aplayer-author").text();
+    /* 底栏歌词 */
+    setInterval(function () {
+        var lrc = $("<span class='lrc-show'></span>");
+        lrc.append($("<i class='fa-solid fa-music'></i>"))
+            .append(document.createTextNode(' ' + $(".aplayer-lrc-current").text() + ' '))
+            .append($("<i class='fa-solid fa-music'></i>"));
+        $("#lrc").empty().append(lrc);
+    }, 500);
+
+    /* 播放通知与状态 */
+    ap.on('play', function () {
+        var nowPlaying = $(".aplayer-title").text() + ' - ' + $(".aplayer-author").text();
+        if (typeof iziToast !== 'undefined') {
             iziToast.info({
                 timeout: 4000,
                 icon: "fa-solid fa-circle-play",
                 displayMode: 'replace',
-                message: music
+                message: nowPlaying
             });
-            $("#play").html("<i class='fa-solid fa-pause'>");
-            $("#music-name").html($(".aplayer-title").text() + $(".aplayer-author").text());
-            if ($(document).width() >= 990) {
-                $('.power').css("cssText", "display:none");
-                $('#lrc').css("cssText", "display:block !important");
-            };
-            // Notification.requestPermission().then(res => {
-            //     console.log(res)
-            // });
-            // new Notification('音乐通知', {
-            //     body: '正在播放：' + music,
-            //     tag: 1
-            // });
-        });
-
-        ap.on('pause', function () {
-            $("#play").html("<i class='fa-solid fa-play'>");
-            if ($(document).width() >= 990) {
-                $('#lrc').css("cssText", "display:none !important");
-                $('.power').css("cssText", "display:block");
-            }
-        });
-
-        $("#music").hover(function () {
-            $('.music-text').css("display", "none");
-            $('.music-volume').css("display", "flex");
-        }, function () {
-            $('.music-text').css("display", "block");
-            $('.music-volume').css("display", "none");
-        })
-
-        /* 一言与音乐切换 */
-        $('#open-music').on('click', function () {
-            $('#hitokoto').css("display", "none");
-            $('#music').css("display", "flex");
-        });
-
-        $("#hitokoto").hover(function () {
-            $('#open-music').css("display", "flex");
-        }, function () {
-            $('#open-music').css("display", "none");
-        })
-
-        $('#music-close').on('click', function () {
-            $('#music').css("display", "none");
-            $('#hitokoto').css("display", "flex");
-        });
-
-        /* 上下曲 */
-        $('#play').on('click', function () {
-            ap.toggle();
-            $("#music-name").html($(".aplayer-title").text() + $(".aplayer-author").text());
-        });
-
-        $('#last').on('click', function () {
-            ap.skipBack();
-            ap.play();
-            $("#music-name").html($(".aplayer-title").text() + $(".aplayer-author").text());
-        });
-
-        $('#next').on('click', function () {
-            ap.skipForward();
-            ap.play();
-            $("#music-name").html($(".aplayer-title").text() + $(".aplayer-author").text());
-        });
-
-        window.onkeydown = function (e) {
-            if (e.keyCode == 32) {
-                ap.toggle();
-            }
         }
+        $("#play").html("<i class='fa-solid fa-pause'></i>");
+        $("#music-name").text(nowPlaying);
+        $('#music').addClass('playing');
+        if ($(document).width() >= 990) {
+            $('.power').css("cssText", "display:none");
+            $('#lrc').css("cssText", "display:block !important");
+        }
+    });
 
-        /* 打开音乐列表 */
-        $('#music-open').on('click', function () {
-            if ($(document).width() >= 990) {
-                $('#box').css("display", "block");
-                $('#row').css("display", "none");
-                $('#more').css("cssText", "display:none !important");
-            }
-        });
+    ap.on('pause', function () {
+        $("#play").html("<i class='fa-solid fa-play'></i>");
+        $('#music').removeClass('playing');
+        if ($(document).width() >= 990) {
+            $('#lrc').css("cssText", "display:none !important");
+            $('.power').css("cssText", "display:block");
+        }
+    });
 
-        //音量调节
-        $("#volume").on('click touchend', function () {
-            var x = $("#volume").val();
-            ap.volume(x, true);
-            if (x == 0) {
-                $("#volume-ico").html("<i class='fa-solid fa-volume-xmark'></i>");
-            } else if (x > 0 && x <= 0.3) {
-                $("#volume-ico").html("<i class='fa-solid fa-volume-off'></i>");
-            } else if (x > 0.3 && x <= 0.6) {
-                $("#volume-ico").html("<i class='fa-solid fa-volume-low'></i>");
-            } else {
-                $("#volume-ico").html("<i class='fa-solid fa-volume-high'></i>");
-            }
-        });
-    },
-    error: function () {
-        setTimeout(function () {
-            iziToast.info({
-                timeout: 8000,
-                icon: "fa-solid fa-circle-exclamation",
-                displayMode: 'replace',
-                message: '音乐播放器加载失败'
-            });
-        }, 3800);
+    /* 音量区与歌名切换 */
+    $("#music").hover(function () {
+        $('.music-text').css("display", "none");
+        $('.music-volume').css("display", "flex");
+    }, function () {
+        $('.music-text').css("display", "block");
+        $('.music-volume').css("display", "none");
+    });
+
+    /* 一言与音乐切换 */
+    $('#open-music').on('click', function () {
+        $('#hitokoto').css("display", "none");
+        $('#music').css("display", "flex");
+    });
+
+    $("#hitokoto").hover(function () {
+        $('#open-music').css("display", "flex");
+    }, function () {
+        $('#open-music').css("display", "none");
+    });
+
+    $('#music-close').on('click', function () {
+        $('#music').css("display", "none");
+        $('#hitokoto').css("display", "flex");
+    });
+
+    /* 播放控制 */
+    $('#play').on('click', function () {
+        ap.toggle();
+        $("#music-name").text($(".aplayer-title").text() + ' - ' + $(".aplayer-author").text());
+    });
+
+    $('#last').on('click', function () {
+        ap.skipBack();
+        ap.play();
+        $("#music-name").text($(".aplayer-title").text() + ' - ' + $(".aplayer-author").text());
+    });
+
+    $('#next').on('click', function () {
+        ap.skipForward();
+        ap.play();
+        $("#music-name").text($(".aplayer-title").text() + ' - ' + $(".aplayer-author").text());
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.code !== 'Space' && e.keyCode !== 32) return;
+        var tag = e.target && e.target.tagName ? e.target.tagName : '';
+        if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag) || e.target.isContentEditable) return;
+        if ($('#box').is(':visible')) return;
+        e.preventDefault();
+        ap.toggle();
+    });
+
+    /* 打开完整播放器列表 */
+    $('#music-open').on('click', function () {
+        if ($(document).width() >= 990) {
+            $('#box').css("display", "block");
+            $('#row').css("display", "none");
+            $('#more').css("cssText", "display:none !important");
+        }
+    });
+
+    /* 音量调节 */
+    $("#volume").on('click touchend input', function () {
+        var x = $("#volume").val();
+        ap.volume(Number(x), true);
+        if (Number(x) === 0) {
+            $("#volume-ico").html("<i class='fa-solid fa-volume-xmark'></i>");
+        } else if (x > 0 && x <= 0.3) {
+            $("#volume-ico").html("<i class='fa-solid fa-volume-off'></i>");
+        } else if (x > 0.3 && x <= 0.6) {
+            $("#volume-ico").html("<i class='fa-solid fa-volume-low'></i>");
+        } else {
+            $("#volume-ico").html("<i class='fa-solid fa-volume-high'></i>");
+        }
+    });
+}
+
+function loadMeting(index) {
+    index = index || 0;
+    if (index >= metingApis.length) {
+        showMusicError();
+        return;
     }
-})
+    $.ajax({
+        url: metingApis[index] + metingQuery,
+        type: "GET",
+        dataType: "json",
+        timeout: 9000,
+        success: function (data) {
+            if (!Array.isArray(data) || !data.length) {
+                loadMeting(index + 1);
+                return;
+            }
+            // 不同 meting 源字段名不一致，统一归一为 APlayer 格式
+            var normalized = data.map(function (item) {
+                return {
+                    name: item.name || item.title || '未知曲目',
+                    artist: item.artist || item.author || '未知歌手',
+                    url: item.url,
+                    cover: item.cover || item.pic || '',
+                    lrc: item.lrc || item.lyric || ''
+                };
+            }).filter(function (item) { return !!item.url; });
+            if (!normalized.length) {
+                loadMeting(index + 1);
+                return;
+            }
+            try {
+                initMusicPlayer(normalized);
+            } catch (err) {
+                console.warn('Aplayer init failed:', err);
+                loadMeting(index + 1);
+            }
+        },
+        error: function () {
+            loadMeting(index + 1);
+        }
+    });
+}
+
+loadMeting(0);

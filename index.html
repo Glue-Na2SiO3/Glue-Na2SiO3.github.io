@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./css/mobile.css">
     <link rel="stylesheet" href="./css/loading.css">
     <link rel="stylesheet" href="./css/animation.css">
+    <link rel="stylesheet" href="./css/fx.css">
     <link rel="icon" href="./favicon.ico">
     <link rel="apple-touch-icon" href="./img/icon/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.json">
@@ -53,6 +54,7 @@
             <img id="bg" alt="背景" onerror="this.classList.add('error')">
             <div class="cover"></div>
             <div class="aurora"></div>
+            <canvas id="fx-canvas" aria-hidden="true"></canvas>
         </div>
         <!-- 鼠标指针 -->
         <div id="g-pointer-1"></div>
@@ -75,7 +77,7 @@
                                         <span class="status-dot"></span>
                                         <span>在线 · 西安</span>
                                         <span class="status-sep">/</span>
-                                        <span>建站于 21 世纪</span>
+                                        <span id="greeting">你好</span>
                                     </div>
                                 </div>
                             </div>
@@ -115,8 +117,11 @@
                                         <div class="open-music fixed-top" id="open-music">
                                             <i class="fa-solid fa-compact-disc"></i><span>&nbsp;打开音乐播放器</span>
                                         </div>
-                                        <div class="card-label">
-                                            <i class="fa-solid fa-feather-pointed"></i><span>一言</span>
+                                        <div class="card-label quote-head">
+                                            <i class="fa-solid fa-feather-pointed"></i>
+                                            <span class="quote-tab active" data-quote="hitokoto">一言</span>
+                                            <span class="quote-tab" data-quote="poetry">诗词</span>
+                                            <span class="quote-tab" data-quote="daily">格言</span>
                                             <span class="hint">点击切换</span>
                                         </div>
                                         <div class="hitokoto-all">
@@ -158,7 +163,7 @@
                                             <span class="time-text">00:00:00</span>
                                         </div>
                                         <div class="weather">
-                                            <i class="fa-solid fa-location-dot"></i>
+                                            <span class="wea-ico"><i class="fa-solid fa-location-dot" id="wea_icon"></i></span>
                                             <span id="city_text">西安</span>
                                             <span id="wea_text">加载中</span>
                                             <span id="tem_text"></span>
@@ -258,8 +263,16 @@
                             <span class="api-name"><i class="fa-solid fa-quote-right"></i> 一言服务</span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
-                        <a class="api-item" data-api="weather" href="https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code" target="_blank" rel="noopener">
+                        <a class="api-item" data-api="poetry" href="https://v1.jinrishici.com/all.json" target="_blank" rel="noopener">
+                            <span class="api-name"><i class="fa-solid fa-scroll"></i> 每日诗词</span>
+                            <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                        </a>
+                        <a class="api-item" data-api="weather" href="https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code,wind_speed_10m" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-cloud-sun"></i> 实时天气</span>
+                            <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                        </a>
+                        <a class="api-item" data-api="geo" href="https://ipinfo.io/json" target="_blank" rel="noopener">
+                            <span class="api-name"><i class="fa-solid fa-location-crosshairs"></i> IP 定位</span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="wallpaper" href="https://picsum.photos/1920/1080" target="_blank" rel="noopener">
@@ -285,7 +298,7 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;3.4</span>
+                                <span class="version">&nbsp;v&nbsp;3.5</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
@@ -313,6 +326,9 @@
                                     <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordion">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.5 新增萤火粒子、鼠标聚光、3D 倾斜、烟花彩蛋</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.5 一言 / 诗词 / 每日格言三源切换，带多级回退</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.5 音乐接口加入备用源，天气图标随时间与天气变化</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;合并 code 目录 81 个前端小玩意至百宝箱</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;新增「接口自检」实时状态与直达链接</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;升级玻璃拟态布局与 3×3 快捷入口</span>
@@ -344,6 +360,29 @@
         </footer>
     </section>
 
+    <!-- 隐藏彩蛋面板 -->
+    <div class="egg-modal" id="egg-modal" role="dialog" aria-modal="true" aria-label="隐藏彩蛋">
+        <div class="egg-panel">
+            <i class="fa-solid fa-circle-xmark egg-close" id="egg-close"></i>
+            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> 秘密终端</h3>
+            <p class="egg-sub">你找到了隐藏在这里的小彩蛋，试试下面这些：</p>
+            <ul class="egg-list">
+                <li><span>连续点击头像 5 次</span><kbd>头像 × 5</kbd></li>
+                <li><span>快速三击时钟数字</span><kbd>时钟 × 3</kbd></li>
+                <li><span>输入咒语唤醒萤火虫</span><kbd>firefly</kbd></li>
+                <li><span>经典秘技触发星夜烟花</span><kbd>↑↑↓↓←→←→ B A</kbd></li>
+                <li><span>连击页脚 5 次打开本面板</span><kbd>页脚 × 5</kbd></li>
+                <li><span>随时唤出本面板</span><kbd>?</kbd></li>
+            </ul>
+            <div class="egg-actions">
+                <button class="egg-btn primary" id="egg-fireworks"><i class="fa-solid fa-fire"></i> 放一场烟花</button>
+                <button class="egg-btn" id="egg-fireflies"><i class="fa-solid fa-worm"></i> 唤醒萤火虫</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="fx-spark" aria-hidden="true"></canvas>
+
     <noscript><div class="noscript fixed-top">请开启 JavaScript 以获得完整体验</div></noscript>
 
     <!-- JS -->
@@ -351,6 +390,7 @@
     <script src="./js/set.js"></script>
     <script src="./js/time.js"></script>
     <script src="./js/js.cookie.js"></script>
+    <script src="./js/fx.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.min.js"></script>
 </body>
 </html>

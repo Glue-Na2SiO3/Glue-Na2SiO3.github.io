@@ -76,36 +76,117 @@ if (navigator.userAgent.indexOf('Firefox') > 0) {
 }
 
 /* 通用带超时的 fetch */
-function fetchWithTimeout(url, timeoutMs) {
+function fetchWithTimeout(url, timeoutMs, init) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs || 8000);
-    return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+    return fetch(url, Object.assign({ signal: controller.signal }, init || {})).finally(() => clearTimeout(timer));
 }
 
-/* 获取一言 */
-function loadHitokoto() {
-    return fetchWithTimeout('https://v1.hitokoto.cn?max_length=24', 8000)
-        .then(r => r.json())
+/* ---------- 一言 / 诗词 / 每日格言 三源切换 ---------- */
+const DAILY_QUOTES = [
+    ['我们终其一生探讨的不过也就三个字，“那咋了”。', '网络'],
+    ['热爱可抵岁月漫长，温柔可挡艰难时光。', '佚名'],
+    ['慢慢来，比较快。', '民间谚语'],
+    ['星光不问赶路人，时光不负有心人。', '佚名'],
+    ['种一棵树最好的时间是十年前，其次是现在。', '丹比萨·莫约'],
+    ['生活明朗，万物可爱，人间值得，未来可期。', '佚名'],
+    ['保持热爱，奔赴山海。', '佚名'],
+    ['你走过的每一步，都算数。', '佚名'],
+    ['心之所向，素履以往；生如逆旅，一苇以航。', '七堇年'],
+    ['愿你眼里有光，心中有海，目之所及皆是璀璨。', '佚名']
+];
+const LOCAL_POEMS = [
+    ['石溪久住思端午，馆驿楼前看发机。', '卢肇《竞渡诗》'],
+    ['人生若只如初见，何事秋风悲画扇。', '纳兰性德《木兰花令》'],
+    ['山重水复疑无路，柳暗花明又一村。', '陆游《游山西村》'],
+    ['长风破浪会有时，直挂云帆济沧海。', '李白《行路难》']
+];
+const LOCAL_HITOKOTO = [
+    ['每一个人都应该明确自己的方向和位置。', '無名'],
+    ['万物皆有裂痕，那是光照进来的地方。', '莱昂纳德·科恩'],
+    ['保持热爱，奔赴山海。', '佚名']
+];
+
+let quoteMode = 'hitokoto';
+let dailyOffset = 0;
+
+function renderQuote(text, from) {
+    const $wrap = $('.hitokoto-all');
+    $wrap.removeClass('quote-swap');
+    if ($wrap[0]) void $wrap[0].offsetWidth;
+    $('#hitokoto_text').text(text);
+    $('#from_text').text(from || '無名');
+    $wrap.addClass('quote-swap');
+}
+
+function getDailyQuote(offset) {
+    const now = new Date();
+    const day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    const item = DAILY_QUOTES[(day + (offset || 0) + DAILY_QUOTES.length * 10) % DAILY_QUOTES.length];
+    return { text: item[0], from: item[1] };
+}
+
+function loadHitokotoApi() {
+    return fetchWithTimeout('https://v1.hitokoto.cn/?max_length=34&encode=json', 7000)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(data => {
-            $('#hitokoto_text').text(data.hitokoto || '每一个人都应该明确自己的方向和位置');
-            $('#from_text').text(data.from || '無名');
-        })
-        .catch(() => {
-            $('#hitokoto_text').text('每一个人都应该明确自己的方向和位置');
-            $('#from_text').text('無名');
+            if (!data || !data.hitokoto) throw new Error('empty hitokoto');
+            renderQuote(data.hitokoto, data.from || '無名');
         });
 }
-loadHitokoto();
+
+function loadPoetryApi() {
+    return fetchWithTimeout('https://v1.jinrishici.com/all.json', 7000)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(data => {
+            if (!data || !data.content) throw new Error('empty poetry');
+            const origin = data.origin ? '《' + String(data.origin).split(/[\/·]/)[0].trim() + '》' : '';
+            renderQuote(data.content, (data.author || '今日诗词') + origin);
+        });
+}
+
+function loadQuote(mode) {
+    quoteMode = mode || quoteMode;
+    if (quoteMode === 'daily') {
+        const q = getDailyQuote(dailyOffset);
+        renderQuote(q.text, q.from);
+        return Promise.resolve();
+    }
+    if (quoteMode === 'poetry') {
+        return loadPoetryApi().catch(() => {
+            const p = LOCAL_POEMS[Math.floor(Math.random() * LOCAL_POEMS.length)];
+            renderQuote(p[0], p[1]);
+        });
+    }
+    return loadHitokotoApi().catch(loadPoetryApi).catch(() => {
+        const h = LOCAL_HITOKOTO[Math.floor(Math.random() * LOCAL_HITOKOTO.length)];
+        renderQuote(h[0], h[1]);
+    });
+}
+loadQuote('hitokoto');
+
+/* 切换标签 */
+$('#hitokoto').on('click', '.quote-tab', function (e) {
+    e.stopPropagation();
+    const mode = $(this).data('quote');
+    $('.quote-tab').removeClass('active');
+    $(this).addClass('active');
+    dailyOffset = 0;
+    loadQuote(mode);
+});
 
 var times = 0;
 $('#hitokoto').on('click', function (e) {
-    if ($(e.target).closest('#open-music').length) return;
+    if ($(e.target).closest('#open-music, .quote-tab').length) return;
     if (times === 0) {
         times = 1;
-        setTimeout(() => { times = 0; }, 1000);
-        loadHitokoto();
+        setTimeout(() => { times = 0; }, 800);
+        if (quoteMode === 'daily') { dailyOffset += 1; loadQuote('daily'); }
+        else loadQuote(quoteMode);
     } else {
-        iziToast.show({ timeout: 1000, icon: 'fa-solid fa-circle-exclamation', message: '你点太快了吧' });
+        if (typeof iziToast !== 'undefined') {
+            iziToast.show({ timeout: 1000, icon: 'fa-solid fa-circle-exclamation', message: '你点太快了吧' });
+        }
     }
 });
 
@@ -119,10 +200,23 @@ const WMO_WEATHER = {
     95: '雷阵雨', 96: '雷阵雨伴冰雹', 99: '强雷雨'
 };
 
+function weatherIcon(code) {
+    if (code === 0) return 'fa-sun';
+    if (code <= 2) return 'fa-cloud-sun';
+    if (code === 3) return 'fa-cloud';
+    if (code <= 48) return 'fa-smog';
+    if (code <= 67) return 'fa-cloud-rain';
+    if (code <= 77) return 'fa-snowflake';
+    if (code <= 82) return 'fa-cloud-showers-heavy';
+    if (code <= 86) return 'fa-snowflake';
+    return 'fa-bolt';
+}
+
 function renderWeather(city, data) {
     const cur = data && data.current;
     if (!cur) throw new Error('天气数据为空');
     $('#city_text').text(city);
+    $('#wea_icon').attr('class', 'fa-solid ' + weatherIcon(cur.weather_code));
     $('#wea_text').text(WMO_WEATHER[cur.weather_code] || '天气良好');
     $('#tem_text').text(cur.temperature_2m + '°C ');
     $('#win_text').text('风速 ');
@@ -137,26 +231,49 @@ function fetchWeatherByCoords(city, lat, lon) {
     }).then(data => renderWeather(city, data));
 }
 
+const CITY_CN = {
+    "Xi’an": "西安", "Xi'an": "西安", "Xian": "西安",
+    "Beijing": "北京", "Shanghai": "上海", "Guangzhou": "广州",
+    "Shenzhen": "深圳", "Chengdu": "成都", "Hangzhou": "杭州",
+    "Nanjing": "南京", "Wuhan": "武汉", "Chongqing": "重庆",
+    "Tianjin": "天津", "Suzhou": "苏州"
+};
+
 function getWeather() {
     $('#wea_text').text('加载中');
-    fetchWithTimeout('https://ipwho.is/', 6000)
-        .then(r => r.json())
-        .then(loc => {
-            if (!loc.success) throw new Error('定位失败');
-            const city = (loc.city || '西安').replace(/市$/, '');
-            return fetchWeatherByCoords(city, loc.latitude, loc.longitude);
+    $('#wea_icon').attr('class', 'fa-solid fa-location-dot');
+    var ok = false;
+
+    /* 先并行请求默认城市，保证天气几乎瞬时可见 */
+    var defaultReq = fetchWeatherByCoords('西安', 34.34, 108.94)
+        .then(function () { ok = true; })
+        .catch(function () {});
+
+    /* IP 定位成功且不在西安时，再用真实坐标刷新 */
+    var geoReq = fetchWithTimeout('https://ipinfo.io/json', 5000)
+        .then(function (r) { if (!r.ok) throw new Error('geo HTTP ' + r.status); return r.json(); })
+        .then(function (loc) {
+            if (!loc || !loc.loc) throw new Error('定位数据为空');
+            var parts = String(loc.loc).split(',');
+            var lat = parseFloat(parts[0]);
+            var lon = parseFloat(parts[1]);
+            if (!isFinite(lat) || !isFinite(lon)) throw new Error('坐标无效');
+            if (Math.abs(lat - 34.34) < 0.6 && Math.abs(lon - 108.94) < 0.6) return;
+            var rawCity = (loc.city || '西安').replace(/市$/, '');
+            var city = CITY_CN[rawCity] || rawCity;
+            return fetchWeatherByCoords(city, lat, lon).then(function () { ok = true; });
         })
-        .catch(() => {
-            // 定位失败时回退到西安
-            return fetchWeatherByCoords('西安', 34.34, 108.94);
-        })
-        .catch(() => {
-            $('#city_text').text('西安');
-            $('#wea_text').text('暂时无法获取');
-            $('#tem_text').text('');
-            $('#win_text').text('');
-            $('#win_speed').text('');
-        });
+        .catch(function () {});
+
+    Promise.all([defaultReq, geoReq]).then(function () {
+        if (ok) return;
+        $('#city_text').text('西安');
+        $('#wea_text').text('暂时无法获取');
+        $('#wea_icon').attr('class', 'fa-solid fa-cloud');
+        $('#tem_text').text('');
+        $('#win_text').text('');
+        $('#win_speed').text('');
+    });
 }
 getWeather();
 
@@ -190,6 +307,22 @@ function time() {
     t = setTimeout(time, 1000);
 }
 time();
+
+/* 问候语随时段变化 */
+function updateGreeting() {
+    var h = new Date().getHours();
+    var g = '夜深了';
+    if (h < 6) g = '凌晨好';
+    else if (h < 9) g = '早上好';
+    else if (h < 12) g = '上午好';
+    else if (h < 14) g = '中午好';
+    else if (h < 17) g = '下午好';
+    else if (h < 19) g = '傍晚好';
+    else if (h < 23) g = '晚上好';
+    $('#greeting').text(g + ' · 21 世纪小站');
+}
+updateGreeting();
+setInterval(updateGreeting, 60000);
 
 /* 链接提示文字 */
 const LINK_TIPS = {
@@ -303,10 +436,16 @@ $('#more').hover(function () {
 });
 
 /* 接口自检：逐项检测并标注状态，每项均带直达链接 */
+function dailySeedStr() {
+    const d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+}
 const API_TARGETS = {
-    hitokoto: 'https://v1.hitokoto.cn?max_length=24',
-    weather: 'https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code',
-    wallpaper: 'https://picsum.photos/1920/1080',
+    hitokoto: 'https://v1.hitokoto.cn/?max_length=24&encode=json',
+    poetry: 'https://v1.jinrishici.com/all.json',
+    weather: 'https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto',
+    geo: 'https://ipinfo.io/json',
+    wallpaper: 'https://picsum.photos/seed/' + dailySeedStr() + '/640/360',
     music: 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=7452421335',
     cdn: 'https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js'
 };
@@ -319,18 +458,33 @@ function setApiBadge(key, ok, ms) {
     badge.className = 'api-badge ' + (ok ? 'ok' : 'fail');
 }
 
-function checkApi(key, url, noCors) {
+function checkApi(key, url, opts) {
+    opts = opts || {};
     const start = performance.now();
-    const opts = noCors ? { mode: 'no-cors', cache: 'no-store' } : { cache: 'no-store' };
-    return fetchWithTimeout(url, 8000)
-        .then(res => setApiBadge(key, res.ok || res.type === 'opaque', Math.round(performance.now() - start)))
+    const init = { cache: 'no-store' };
+    if (opts.noCors) init.mode = 'no-cors';
+    return fetchWithTimeout(url, 9000, init)
+        .then(res => {
+            if (opts.noCors) return res.type === 'opaque' || res.ok;
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (opts.json) {
+                return res.json().then(data => {
+                    if (opts.validate && !opts.validate(data)) throw new Error('bad payload');
+                    return true;
+                });
+            }
+            return true;
+        })
+        .then(ok => setApiBadge(key, !!ok, Math.round(performance.now() - start)))
         .catch(() => setApiBadge(key, false, 0));
 }
 
 function runApiChecks() {
-    checkApi('wallpaper', API_TARGETS.wallpaper + '?t=' + Date.now(), true);
-    checkApi('hitokoto', API_TARGETS.hitokoto, false);
-    checkApi('weather', API_TARGETS.weather, false);
-    checkApi('music', API_TARGETS.music, false);
-    checkApi('cdn', API_TARGETS.cdn, true);
+    checkApi('hitokoto', API_TARGETS.hitokoto, { json: true, validate: d => !!(d && d.hitokoto) });
+    checkApi('poetry', API_TARGETS.poetry, { json: true, validate: d => !!(d && d.content) });
+    checkApi('weather', API_TARGETS.weather, { json: true, validate: d => !!(d && d.current) });
+    checkApi('geo', API_TARGETS.geo, { json: true, validate: d => !!(d && d.loc) });
+    checkApi('wallpaper', API_TARGETS.wallpaper, { noCors: true });
+    checkApi('music', API_TARGETS.music, { json: true, validate: d => Array.isArray(d) && d.length > 0 });
+    checkApi('cdn', API_TARGETS.cdn + '?t=' + Date.now(), { noCors: true });
 }

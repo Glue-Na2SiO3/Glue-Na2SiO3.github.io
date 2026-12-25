@@ -86,7 +86,7 @@ function resolveWallpaper(type) {
     switch (String(type)) {
         case "1": return `./img/background${1 + ~~(Math.random() * 10)}.webp`;
         case "2": return "https://picsum.photos/seed/" + dailySeed() + "/1920/1080";
-        case "3": return "https://picsum.photos/1920/1080?nature";
+        case "3": return "https://picsum.photos/seed/landscape-" + (1 + ~~(Math.random() * 9999)) + "/1920/1080";
         case "4": return "https://picsum.photos/1920/1080?random=" + Date.now();
         default: return "./img/background1.webp";
     }
@@ -95,6 +95,10 @@ function resolveWallpaper(type) {
 function setBgImgInit() {
     var bg_img = getBgImg();
     $("input[name='wallpaper-type'][value=" + bg_img["type"] + "]").click();
+    $('#bg').off('error.fx').on('error.fx', function () {
+        this.onerror = null;
+        $(this).attr('src', './img/background1.webp');
+    });
     $('#bg').attr('src', resolveWallpaper(bg_img["type"]));
 }
 

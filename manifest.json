@@ -1,0 +1,13 @@
+{
+  "name": "秋萤野马",
+  "short_name": "秋萤野马",
+  "description": "一个建立于 21 世纪的小站，收录常用入口与前端百宝箱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1020",
+  "theme_color": "#0d1020",
+  "icons": [
+    { "src": "./img/icon/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./img/icon/512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

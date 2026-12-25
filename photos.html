@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时光相册 · 秋萤野马</title>
+<link rel="icon" href="./favicon.ico">
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+<style>
+:root{--glass:rgba(18,20,32,.46);--line:rgba(255,255,255,.14);--txt:#f4f6ff;--muted:rgba(244,246,255,.62);--accent:#ffd479}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"MiSans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--txt);background:radial-gradient(1000px 600px at 10% -10%,rgba(120,96,255,.32),transparent 60%),linear-gradient(160deg,#0b0e1c,#151b30 60%,#0c1020);background-attachment:fixed;padding-bottom:60px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header{padding:48px 0 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem)}h1 em{font-style:normal;color:var(--accent)}
+.sub{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--line);transition:.25s;font-size:.9rem}
+.back:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+figure{margin:0;border-radius:18px;overflow:hidden;background:var(--glass);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.2);transition:transform .25s,border-color .25s;cursor:zoom-in}
+figure:hover{transform:translateY(-4px);border-color:rgba(255,212,121,.5)}
+figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .4s}
+figure:hover img{transform:scale(1.04)}
+figcaption{padding:12px 16px;font-size:.86rem;color:var(--muted);display:flex;justify-content:space-between}
+.lightbox{position:fixed;inset:0;z-index:99;background:rgba(5,7,16,.9);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px}
+.lightbox.show{display:flex}
+.lightbox img{max-width:92vw;max-height:82vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox .cap{color:var(--muted);font-size:.9rem}
+.lightbox .close{position:absolute;top:22px;right:28px;font-size:1.6rem;cursor:pointer}
+footer{margin-top:44px;text-align:center;color:rgba(244,246,255,.4);font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>时光 <em>相册</em></h1><p class="sub">收藏过的风景，都在这里慢慢发光</p></div>
+  <a class="back" href="./index.html"><i class="fa-solid fa-house"></i> 返回主页</a>
+</header>
+<div class="grid" id="grid"></div>
+<footer>秋萤野马 · 光影留念</footer>
+</div>
+<div class="lightbox" id="lightbox"><i class="fa-solid fa-circle-xmark close" id="close"></i><img id="lbimg" alt="预览"><span class="cap" id="lbcap"></span></div>
+<script>
+const items=[...Array(10)].map((_,i)=>({src:`./img/background${i+1}.webp`,name:`收藏壁纸 #${String(i+1).padStart(2,'0')}`}));
+const grid=document.getElementById('grid'),lb=document.getElementById('lightbox'),lbimg=document.getElementById('lbimg'),lbcap=document.getElementById('lbcap');
+items.forEach(it=>{
+  const f=document.createElement('figure');
+  f.innerHTML=`<img src="${it.src}" alt="${it.name}" loading="lazy"><figcaption><span>${it.name}</span><i class="fa-solid fa-expand"></i></figcaption>`;
+  f.addEventListener('click',()=>{lbimg.src=it.src;lbcap.textContent=it.name;lb.classList.add('show');});
+  grid.appendChild(f);
+});
+document.getElementById('close').addEventListener('click',()=>lb.classList.remove('show'));
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('show');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('show');});
+</script>
+</body>
+</html>

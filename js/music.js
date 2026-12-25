@@ -4,9 +4,10 @@ var type = "playlist"; //song: 单曲; playlist: 歌单; album: 唱片
 var id = "7452421335"; //封面 ID / 单曲 ID / 歌单 ID
 
 $.ajax({
-    url: "https://api.wuenci.com/meting/api/?server=" + server + "&type=" + type + "&id=" + id,
+    url: "https://api.injahow.cn/meting/?server=" + server + "&type=" + type + "&id=" + id,
     type: "GET",
     dataType: "JSON",
+    timeout: 10000,
     success: function (data) {
         const ap = new APlayer({
             container: document.getElementById('aplayer'),
@@ -21,7 +22,9 @@ $.ajax({
 
         /* 底栏歌词 */
         setInterval(function () {
-            $("#lrc").html("<span class='lrc-show'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18'><path fill='none' d='M0 0h24v24H0z'/><path d='M12 13.535V3h8v3h-6v11a4 4 0 1 1-2-3.465z' fill='rgba(255,255,255,1)'/></svg>&nbsp;" + $(".aplayer-lrc-current").text() + "&nbsp;<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18'><path fill='none' d='M0 0h24v24H0z'/><path d='M12 13.535V3h8v3h-6v11a4 4 0 1 1-2-3.465z' fill='rgba(255,255,255,1)'/></svg></span>");
+            var lrc = $("<span class='lrc-show'></span>");
+            lrc.append($("<i class='fa-solid fa-music'></i>")).append(document.createTextNode(' ' + $(".aplayer-lrc-current").text() + ' ')).append($("<i class='fa-solid fa-music'></i>"));
+            $("#lrc").empty().append(lrc);
         }, 500);
 
         /* 音乐通知及控制 */

@@ -546,12 +546,29 @@ function checkApi(key, url, opts) {
         .catch(() => setApiBadge(key, false, 0));
 }
 
+/* 图片类接口用 Image() 检测：不受 CORS 限制，且能验证图片可解码 */
+function checkImageApi(key, url) {
+    const start = performance.now();
+    const img = new Image();
+    let done = false;
+    const finish = ok => {
+        if (done) return;
+        done = true;
+        img.onload = img.onerror = null;
+        setApiBadge(key, ok, Math.round(performance.now() - start));
+    };
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    setTimeout(() => finish(false), 9000);
+    img.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+}
+
 function runApiChecks() {
     checkApi('hitokoto', API_TARGETS.hitokoto, { json: true, validate: d => !!(d && d.hitokoto) });
     checkApi('poetry', API_TARGETS.poetry, { json: true, validate: d => !!(d && d.content) });
     checkApi('weather', API_TARGETS.weather, { json: true, validate: d => !!(d && d.current) });
     checkApi('geo', API_TARGETS.geo, { json: true, validate: d => !!(d && d.loc) });
-    checkApi('wallpaper', API_TARGETS.wallpaper);
+    checkImageApi('wallpaper', API_TARGETS.wallpaper);
     checkApi('music', API_TARGETS.music, { json: true, validate: d => Array.isArray(d) && d.length > 0 });
     checkApi('cdn', API_TARGETS.cdn + '?t=' + Date.now(), { noCors: true });
 }

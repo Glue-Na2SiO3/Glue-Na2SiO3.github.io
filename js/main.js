@@ -225,7 +225,12 @@ function ensureMusic(cb) {
         css.href = 'https://cdn.bootcdn.net/ajax/libs/aplayer/1.10.1/APlayer.min.css';
         document.head.appendChild(css);
     }
-    var fail = function () { musicLoader.state = 'idle'; };
+    var fail = function () {
+        musicLoader.state = 'idle';
+        if ($('#music').is(':visible') && $('#music-name').text() === '歌单加载中…') {
+            $('#music-name').text('音乐加载失败，点击打开重试');
+        }
+    };
     var lib = document.createElement('script');
     lib.src = 'https://cdn.bootcdn.net/ajax/libs/aplayer/1.10.1/APlayer.min.js';
     lib.onerror = fail;

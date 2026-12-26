@@ -58,7 +58,7 @@
 
     function sizeCanvas(c, context) {
         if (!c || !context) return;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
         c.width = Math.floor(window.innerWidth * dpr);
         c.height = Math.floor(window.innerHeight * dpr);
         c.style.width = window.innerWidth + 'px';
@@ -68,7 +68,9 @@
 
     function initFlies() {
         if (!ctx) return;
-        var count = Math.max(26, Math.min(88, Math.floor(window.innerWidth * window.innerHeight / 17000)));
+        var count = isMobile
+            ? Math.max(14, Math.min(34, Math.floor(window.innerWidth * window.innerHeight / 34000)))
+            : Math.max(26, Math.min(88, Math.floor(window.innerWidth * window.innerHeight / 17000)));
         flies = [];
         for (var i = 0; i < count; i++) {
             flies.push({
@@ -82,6 +84,26 @@
                 hue: Math.random() > 0.72 ? 195 : 42
             });
         }
+    }
+
+    /* 离屏预渲染光晕，避免每帧每粒子新建径向渐变 */
+    var glowSprites = {};
+    function getGlowSprite(hue) {
+        var key = String(hue);
+        if (glowSprites[key]) return glowSprites[key];
+        var col = hue === 42 ? '255,214,130' : '155,215,255';
+        var size = 128;
+        var cv = document.createElement('canvas');
+        cv.width = cv.height = size;
+        var g = cv.getContext('2d');
+        var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        grad.addColorStop(0, 'rgba(' + col + ',0.85)');
+        grad.addColorStop(0.35, 'rgba(' + col + ',0.28)');
+        grad.addColorStop(1, 'rgba(' + col + ',0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        glowSprites[key] = cv;
+        return cv;
     }
 
     function drawFlies() {
@@ -111,18 +133,14 @@
 
             var glow = 0.32 + 0.42 * (0.5 + 0.5 * Math.sin(f.phase));
             var radius = f.r * (boosting ? 1.8 : 1) * (0.85 + 0.35 * Math.sin(f.phase));
-            var col = f.hue === 42 ? '255,214,130' : '155,215,255';
-            var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius * 6.5);
-            g.addColorStop(0, 'rgba(' + col + ',' + (glow * 0.85) + ')');
-            g.addColorStop(0.35, 'rgba(' + col + ',' + (glow * 0.28) + ')');
-            g.addColorStop(1, 'rgba(' + col + ',0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, radius * 6.5, 0, Math.PI * 2);
-            ctx.fill();
+            var size = radius * 13;
+            ctx.globalAlpha = glow;
+            ctx.drawImage(getGlowSprite(f.hue), f.x - size / 2, f.y - size / 2, size, size);
         }
+        ctx.globalAlpha = 1;
 
-        /* thin lines between nearby fireflies */
+        /* thin lines between nearby fireflies（移动端省略，降低开销） */
+        if (isMobile) return;
         ctx.lineWidth = 0.6;
         for (var a = 0; a < flies.length; a++) {
             for (var b = a + 1; b < flies.length; b++) {
@@ -139,13 +157,24 @@
         }
     }
 
-    var lastFly = 0;
+    var lastFly = 0, flyRaf = 0, flyRunning = false;
     function flyLoop(ts) {
-        if (ts - lastFly > 32) {
+        if (!flyRunning) return;
+        if (!document.hidden && ts - lastFly > (isMobile ? 48 : 32)) {
             lastFly = ts;
             drawFlies();
         }
-        requestAnimationFrame(flyLoop);
+        flyRaf = requestAnimationFrame(flyLoop);
+    }
+    function startFlies() {
+        if (!ctx || reduced || flyRunning) return;
+        flyRunning = true;
+        flyRaf = requestAnimationFrame(flyLoop);
+    }
+    function stopFlies() {
+        flyRunning = false;
+        if (flyRaf) cancelAnimationFrame(flyRaf);
+        flyRaf = 0;
     }
     /* ---------- foreground sparks & fireworks ---------- */
     var spCanvas = document.getElementById('fx-spark');
@@ -412,7 +441,11 @@
         if (!reduced && ctx) {
             sizeCanvas(bgCanvas, ctx);
             initFlies();
-            requestAnimationFrame(flyLoop);
+            startFlies();
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) stopFlies();
+                else startFlies();
+            });
         }
         if (sctx) sizeCanvas(spCanvas, sctx);
 

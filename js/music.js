@@ -11,6 +11,7 @@ var metingQuery = "server=" + server + "&type=" + type + "&id=" + id;
 var musicPlayer = null;
 
 function showMusicError() {
+    $("#music-name").text('音乐暂不可用');
     $("#aplayer").html(
         '<div style="text-align:center;padding:28px 16px;color:var(--muted);font-size:.88rem;line-height:2">' +
         '音乐服务暂时不可用，去网易云收听吧<br>' +
@@ -87,23 +88,6 @@ function initMusicPlayer(data) {
         $('.music-volume').css("display", "none");
     });
 
-    /* 一言与音乐切换 */
-    $('#open-music').on('click', function () {
-        $('#hitokoto').css("display", "none");
-        $('#music').css("display", "flex");
-    });
-
-    $("#hitokoto").hover(function () {
-        $('#open-music').css("display", "flex");
-    }, function () {
-        $('#open-music').css("display", "none");
-    });
-
-    $('#music-close').on('click', function () {
-        $('#music').css("display", "none");
-        $('#hitokoto').css("display", "flex");
-    });
-
     /* 播放控制 */
     $('#play').on('click', function () {
         ap.toggle();
@@ -131,15 +115,6 @@ function initMusicPlayer(data) {
         ap.toggle();
     });
 
-    /* 打开完整播放器列表 */
-    $('#music-open').on('click', function () {
-        if ($(document).width() >= 990) {
-            $('#box').css("display", "block");
-            $('#row').css("display", "none");
-            $('#more').css("cssText", "display:none !important");
-        }
-    });
-
     /* 音量调节 */
     $("#volume").on('click touchend input', function () {
         var x = $("#volume").val();
@@ -152,6 +127,21 @@ function initMusicPlayer(data) {
             $("#volume-ico").html("<i class='fa-solid fa-volume-low'></i>");
         } else {
             $("#volume-ico").html("<i class='fa-solid fa-volume-high'></i>");
+        }
+    });
+}
+
+/* 播放器面板切换（脚本加载后立即生效，无需等歌单返回） */
+function bindMusicUi() {
+    $('#music-close').off('click.music').on('click.music', function () {
+        $('#music').css("display", "none");
+        $('#hitokoto').css("display", "flex");
+    });
+    $('#music-open').off('click.music').on('click.music', function () {
+        if ($(document).width() >= 990) {
+            $('#box').css("display", "block");
+            $('#row').css("display", "none");
+            $('#more').css("cssText", "display:none !important");
         }
     });
 }
@@ -199,4 +189,5 @@ function loadMeting(index) {
     });
 }
 
+bindMusicUi();
 loadMeting(0);

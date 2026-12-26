@@ -28,11 +28,16 @@ function setPosition(x, y) {
     element2.style.transform = `translate(${x - halfAlementWidth2 + 1}px, ${y - halfAlementWidth2 + 1}px)`;
 }
 
-body.addEventListener('mousemove', (e) => {
-    window.requestAnimationFrame(function () {
-        setPosition(e.clientX, e.clientY);
+var pointerRaf = 0, pointerX = 0, pointerY = 0;
+body.addEventListener('mousemove', function (e) {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    if (pointerRaf) return;
+    pointerRaf = window.requestAnimationFrame(function () {
+        pointerRaf = 0;
+        setPosition(pointerX, pointerY);
     });
-});
+}, { passive: true });
 
 if (navigator.userAgent.indexOf('Mobile') > 0) {
     $('#g-pointer-2').css('display', 'none');
@@ -50,10 +55,23 @@ window.addEventListener('load', function () {
         iziToast.show({ timeout: 2500, icon: false, title: hello, message: '欢迎来到我的主页' });
     }, 800);
 
-    // 延迟加载音乐播放器
-    var script = document.createElement('script');
-    script.src = './js/music.js';
-    document.body.appendChild(script);
+    // 统计脚本移出关键路径，空闲后再加载
+    var loadAnalytics = function () {
+        if (window.__laLoaded) return;
+        window.__laLoaded = true;
+        var s = document.createElement('script');
+        s.src = './js/51LA.js';
+        s.async = true;
+        document.body.appendChild(s);
+    };
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadAnalytics, { timeout: 4500 });
+    } else {
+        setTimeout(loadAnalytics, 2600);
+    }
+
+    // 空闲时预加载音乐播放器，首屏不为其付费；用户悬停/点击则立即加载
+    setTimeout(function () { ensureMusic(); }, 3200);
 
     runApiChecks();
     if (location.search.includes('panel=more') || location.hash === '#more') {
@@ -190,7 +208,60 @@ $('#hitokoto').on('click', function (e) {
     }
 });
 
-/* 天气：免密钥 Open-Meteo，IP 定位使用 ipwho.is */
+/* 音乐：按需加载 APlayer 与 music.js，避免首屏阻塞 */
+var musicLoader = { state: 'idle', cbs: [] };
+function ensureMusic(cb) {
+    if (typeof cb === 'function') musicLoader.cbs.push(cb);
+    if (musicLoader.state === 'ready') {
+        musicLoader.cbs.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
+        return;
+    }
+    if (musicLoader.state === 'loading') return;
+    musicLoader.state = 'loading';
+    if (!document.getElementById('aplayer-css')) {
+        var css = document.createElement('link');
+        css.id = 'aplayer-css';
+        css.rel = 'stylesheet';
+        css.href = 'https://cdn.bootcdn.net/ajax/libs/aplayer/1.10.1/APlayer.min.css';
+        document.head.appendChild(css);
+    }
+    var fail = function () { musicLoader.state = 'idle'; };
+    var lib = document.createElement('script');
+    lib.src = 'https://cdn.bootcdn.net/ajax/libs/aplayer/1.10.1/APlayer.min.js';
+    lib.onerror = fail;
+    lib.onload = function () {
+        var m = document.createElement('script');
+        m.src = './js/music.js';
+        m.onerror = fail;
+        m.onload = function () {
+            musicLoader.state = 'ready';
+            musicLoader.cbs.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
+        };
+        document.body.appendChild(m);
+    };
+    document.body.appendChild(lib);
+}
+
+/* 音乐入口：悬停即预载，点击立刻切到播放器面板 */
+$('#hitokoto').on('mouseenter', function () { ensureMusic(); })
+    .on('mouseleave', function () { $('#open-music').css('display', 'none'); })
+    .on('click', '#open-music', function (e) {
+        e.stopPropagation();
+        $('#hitokoto').css('display', 'none');
+        $('#music').css('display', 'flex');
+        if (musicLoader.state !== 'ready') {
+            $('#music-name').text('歌单加载中…');
+            ensureMusic(function () {
+                if ($('#music-name').text() === '歌单加载中…') $('#music-name').text('未播放音乐');
+            });
+        } else {
+            ensureMusic();
+        }
+    });
+$('#music-open').on('click', function () { ensureMusic(); });
+$('#hitokoto').hover(function () { $('#open-music').css('display', 'flex'); });
+
+/* 天气：免密钥 Open-Meteo，IP 定位使用 ipinfo.io */
 const WMO_WEATHER = {
     0: '晴', 1: '晴间多云', 2: '多云', 3: '阴', 45: '雾', 48: '冻雾',
     51: '毛毛雨', 53: '小雨', 55: '中雨', 56: '冻雨', 57: '冻雨',
@@ -436,18 +507,14 @@ $('#more').hover(function () {
 });
 
 /* 接口自检：逐项检测并标注状态，每项均带直达链接 */
-function dailySeedStr() {
-    const d = new Date();
-    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-}
 const API_TARGETS = {
     hitokoto: 'https://v1.hitokoto.cn/?max_length=24&encode=json',
     poetry: 'https://v1.jinrishici.com/all.json',
     weather: 'https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto',
     geo: 'https://ipinfo.io/json',
-    wallpaper: 'https://picsum.photos/seed/' + dailySeedStr() + '/640/360',
+    wallpaper: 'https://t.alcy.cc/bd',
     music: 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=7452421335',
-    cdn: 'https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js'
+    cdn: 'https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js'
 };
 
 function setApiBadge(key, ok, ms) {
@@ -484,7 +551,7 @@ function runApiChecks() {
     checkApi('poetry', API_TARGETS.poetry, { json: true, validate: d => !!(d && d.content) });
     checkApi('weather', API_TARGETS.weather, { json: true, validate: d => !!(d && d.current) });
     checkApi('geo', API_TARGETS.geo, { json: true, validate: d => !!(d && d.loc) });
-    checkApi('wallpaper', API_TARGETS.wallpaper, { noCors: true });
+    checkApi('wallpaper', API_TARGETS.wallpaper);
     checkApi('music', API_TARGETS.music, { json: true, validate: d => Array.isArray(d) && d.length > 0 });
     checkApi('cdn', API_TARGETS.cdn + '?t=' + Date.now(), { noCors: true });
 }

@@ -70,24 +70,19 @@ function getBgImg() {
     return bg_img_preinstall;
 }
 
-function dailySeed() {
-    const d = new Date();
-    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-}
-
 const bg_img_preinstall = {
-    "type": "1", // 1:默认壁纸 2:每日一图 3:随机风景 4:随机壁纸
-    "2": "https://picsum.photos/seed/" + dailySeed() + "/1920/1080",
-    "3": "https://picsum.photos/1920/1080?nature",
-    "4": "https://picsum.photos/1920/1080?random=" + Date.now()
+    "type": "1", // 1:默认壁纸 2:必应美图 3:随机风景 4:随机壁纸
+    "2": "https://t.alcy.cc/bd",
+    "3": "https://t.alcy.cc/pc",
+    "4": "https://t.alcy.cc/bd?t=" + Date.now()
 };
 
 function resolveWallpaper(type) {
     switch (String(type)) {
         case "1": return `./img/background${1 + ~~(Math.random() * 10)}.webp`;
-        case "2": return "https://picsum.photos/seed/" + dailySeed() + "/1920/1080";
-        case "3": return "https://picsum.photos/seed/landscape-" + (1 + ~~(Math.random() * 9999)) + "/1920/1080";
-        case "4": return "https://picsum.photos/1920/1080?random=" + Date.now();
+        case "2": return "https://t.alcy.cc/bd";
+        case "3": return "https://t.alcy.cc/pc";
+        case "4": return "https://t.alcy.cc/bd?t=" + Date.now();
         default: return "./img/background1.webp";
     }
 }

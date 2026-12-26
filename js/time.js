@@ -43,12 +43,13 @@ function init_life_time() {
     }
     getAsideLifeTime();
     setInterval(() => {
+        if (document.hidden) return;
         getAsideLifeTime();
     }, 1000);
 }
 init_life_time()
 
-now = new Date(), hour = now.getHours()
+var now = new Date(), hour = now.getHours()
 if (hour < 6) {
     var hello = "凌晨好";
 } else if (hour < 9) {

@@ -114,3 +114,8 @@
 .logo, .line, .main-img, .social, .close, .hitokoto, .time, .link-card, .message, #link-text {
     animation: fade .45s ease;
 }
+
+/* 触屏与窄屏：音乐入口常显，保证手机端可打开播放器 */
+@media (hover: none), (max-width: 992px) {
+    .open-music { display: flex !important; }
+}

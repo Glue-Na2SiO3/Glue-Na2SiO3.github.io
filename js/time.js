@@ -41,7 +41,10 @@ function init_life_time() {
         $('#yearProgress .progress .progress-bar').css('width', parseInt(yearPass) + '%');
         $('#yearProgress .progress .progress-bar').html(parseInt(yearPass) + '%');
     }
-    getAsideLifeTime();
+    /* 首帧渲染后再写入宽度，让进度条有从 0 生长的动画 */
+    requestAnimationFrame(function () {
+        requestAnimationFrame(getAsideLifeTime);
+    });
     setInterval(() => {
         if (document.hidden) return;
         getAsideLifeTime();

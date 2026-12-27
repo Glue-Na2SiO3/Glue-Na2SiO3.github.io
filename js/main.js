@@ -43,17 +43,23 @@ if (navigator.userAgent.indexOf('Mobile') > 0) {
     $('#g-pointer-2').css('display', 'none');
 }
 
-/* 加载完成后执行 */
-window.addEventListener('load', function () {
+/* 揭幕：不等待所有外链资源，load 或 2.2s 先到者触发，避免长期停在加载页 */
+var siteRevealed = false;
+function revealSite() {
+    if (siteRevealed) return;
+    siteRevealed = true;
     $('#loading-box').attr('class', 'loaded');
     $('#bg').css('cssText', 'transform: scale(1);filter: blur(0px);transition: ease 1.5s;');
     $('.cover').css('cssText', 'opacity: 1;transition: ease 1.5s;');
     $('#section').css('cssText', 'transform: scale(1) !important;opacity: 1 !important;filter: blur(0px) !important');
 
+    /* 通知动态层播放交错入场，与遮罩退场同步 */
+    if (typeof window.__revealFx === 'function') window.__revealFx();
+
     setTimeout(function () {
-        if (typeof hello === 'undefined') return;
+        if (typeof hello === 'undefined' || typeof iziToast === 'undefined') return;
         iziToast.show({ timeout: 2500, icon: false, title: hello, message: '欢迎来到我的主页' });
-    }, 800);
+    }, 1300);
 
     // 统计脚本移出关键路径，空闲后再加载
     var loadAnalytics = function () {
@@ -75,9 +81,12 @@ window.addEventListener('load', function () {
 
     runApiChecks();
     if (location.search.includes('panel=more') || location.hash === '#more') {
-        $('#switchmore').trigger('click');
+        setTimeout(function () { $('#switchmore').trigger('click'); }, 360);
     }
-}, false);
+}
+window.addEventListener('load', revealSite, false);
+/* 兜底：外链较慢时也别让用户盯着加载页 */
+setTimeout(revealSite, 2200);
 
 setTimeout(function () {
     $('#loading-text').html('字体及文件加载可能需要一定时间');
@@ -530,12 +539,13 @@ function setApiBadge(key, ok, ms) {
     badge.className = 'api-badge ' + (ok ? 'ok' : 'fail');
 }
 
-function checkApi(key, url, opts) {
+function checkApi(key, url, opts, attempt) {
     opts = opts || {};
+    attempt = attempt || 1;
     const start = performance.now();
     const init = { cache: 'no-store' };
     if (opts.noCors) init.mode = 'no-cors';
-    return fetchWithTimeout(url, 9000, init)
+    return fetchWithTimeout(url, 10000, init)
         .then(res => {
             if (opts.noCors) return res.type === 'opaque' || res.ok;
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -548,11 +558,19 @@ function checkApi(key, url, opts) {
             return true;
         })
         .then(ok => setApiBadge(key, !!ok, Math.round(performance.now() - start)))
-        .catch(() => setApiBadge(key, false, 0));
+        .catch(() => {
+            /* 网络抖动时自动重试一次，避免误报异常 */
+            if (attempt < 2) {
+                setTimeout(() => checkApi(key, url, opts, attempt + 1), 650);
+                return;
+            }
+            setApiBadge(key, false, 0);
+        });
 }
 
 /* 图片类接口用 Image() 检测：不受 CORS 限制，且能验证图片可解码 */
-function checkImageApi(key, url) {
+function checkImageApi(key, url, attempt) {
+    attempt = attempt || 1;
     const start = performance.now();
     const img = new Image();
     let done = false;
@@ -560,12 +578,20 @@ function checkImageApi(key, url) {
         if (done) return;
         done = true;
         img.onload = img.onerror = null;
-        setApiBadge(key, ok, Math.round(performance.now() - start));
+        if (ok) {
+            setApiBadge(key, true, Math.round(performance.now() - start));
+            return;
+        }
+        if (attempt < 2) {
+            setTimeout(() => checkImageApi(key, url, attempt + 1), 650);
+            return;
+        }
+        setApiBadge(key, false, 0);
     };
     img.onload = () => finish(true);
     img.onerror = () => finish(false);
-    setTimeout(() => finish(false), 9000);
-    img.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+    setTimeout(() => finish(false), 12000);
+    img.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now() + '_' + attempt;
 }
 
 function runApiChecks() {
@@ -576,4 +602,46 @@ function runApiChecks() {
     checkImageApi('wallpaper', API_TARGETS.wallpaper);
     checkApi('music', API_TARGETS.music, { json: true, validate: d => Array.isArray(d) && d.length > 0 });
     checkApi('cdn', API_TARGETS.cdn + '?t=' + Date.now(), { noCors: true });
+}
+
+/* 折叠面板（替代 Bootstrap collapse，零依赖） */
+document.querySelectorAll('#accordion .accordion-button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var target = document.querySelector(btn.getAttribute('data-target'));
+        if (!target) return;
+        var wasOpen = target.classList.contains('show');
+        document.querySelectorAll('#accordion .accordion-collapse').forEach(function (p) {
+            p.classList.remove('show');
+        });
+        document.querySelectorAll('#accordion .accordion-button').forEach(function (b) {
+            b.classList.add('collapsed');
+            b.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+            target.classList.add('show');
+            btn.classList.remove('collapsed');
+            btn.setAttribute('aria-expanded', 'true');
+        }
+    });
+});
+
+/* 接口自检：一键重新检测 */
+var apiRetryBtn = document.getElementById('api-retry');
+if (apiRetryBtn) {
+    apiRetryBtn.addEventListener('click', function () {
+        if (apiRetryBtn.classList.contains('spinning')) return;
+        apiRetryBtn.classList.add('spinning');
+        document.querySelectorAll('.api-item .api-badge').forEach(function (b) {
+            b.textContent = '检测中';
+            b.className = 'api-badge';
+        });
+        runApiChecks();
+        var watchdog = setInterval(function () {
+            if (!document.querySelector('.api-item .api-badge:not(.ok):not(.fail)')) {
+                clearInterval(watchdog);
+                apiRetryBtn.classList.remove('spinning');
+            }
+        }, 300);
+        setTimeout(function () { clearInterval(watchdog); apiRetryBtn.classList.remove('spinning'); }, 28000);
+    });
 }

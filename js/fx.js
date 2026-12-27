@@ -49,10 +49,12 @@
         eggToast('主题已切换 · ' + next.name);
     }
 
-    /* ---------- background fireflies ---------- */
+    /* ---------- background fireflies + meteors ---------- */
     var bgCanvas = document.getElementById('fx-canvas');
     var ctx = bgCanvas ? bgCanvas.getContext('2d') : null;
     var flies = [];
+    var meteors = [];
+    var nextMeteor = 0;
     var boost = 0;
     var pointer = { x: -999, y: -999 };
 
@@ -106,16 +108,73 @@
         return cv;
     }
 
-    function drawFlies() {
+    function spawnMeteor(now) {
+        var w = window.innerWidth, h = window.innerHeight;
+        var fromLeft = Math.random() > 0.55;
+        var speed = rand(6.5, 11);
+        var ang = fromLeft ? rand(0.32, 0.52) : Math.PI - rand(0.32, 0.52);
+        meteors.push({
+            x: fromLeft ? rand(-40, w * 0.45) : rand(w * 0.55, w + 40),
+            y: rand(-30, h * 0.32),
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            len: rand(90, 170),
+            life: 1,
+            decay: rand(0.011, 0.018),
+            width: rand(1.1, 2)
+        });
+        nextMeteor = now + rand(4200, 9800) - (boost > 0 ? 2400 : 0);
+    }
+
+    function drawMeteors(now, k) {
+        if (now > nextMeteor) spawnMeteor(now);
+        if (!meteors.length) return;
+        var w = window.innerWidth, h = window.innerHeight;
+        ctx.lineCap = 'round';
+        for (var i = meteors.length - 1; i >= 0; i--) {
+            var m = meteors[i];
+            m.x += m.vx * k * 1.5;
+            m.y += m.vy * k * 1.5;
+            m.life -= m.decay * k;
+            if (m.life <= 0 || m.x < -220 || m.x > w + 220 || m.y > h + 220) { meteors.splice(i, 1); continue; }
+            var mag = Math.sqrt(m.vx * m.vx + m.vy * m.vy) || 1;
+            var tx = m.x - (m.vx / mag) * m.len;
+            var ty = m.y - (m.vy / mag) * m.len;
+            var grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+            grad.addColorStop(0, 'rgba(255,244,214,' + (0.85 * m.life) + ')');
+            grad.addColorStop(0.35, 'rgba(255,214,130,' + (0.35 * m.life) + ')');
+            grad.addColorStop(1, 'rgba(255,214,130,0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = m.width;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.moveTo(m.x, m.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+            /* head glow */
+            ctx.globalAlpha = 0.9 * m.life;
+            ctx.fillStyle = '#fff6dc';
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.width * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.lineCap = 'butt';
+        ctx.globalAlpha = 1;
+    }
+
+    function drawFlies(now, dt) {
         if (!ctx) return;
         var w = window.innerWidth, h = window.innerHeight;
+        var k = Math.max(0.4, Math.min(2.2, dt / 33));
         ctx.clearRect(0, 0, w, h);
         var boosting = boost > 0;
+        drawMeteors(now, k);
         for (var i = 0; i < flies.length; i++) {
             var f = flies[i];
-            f.x += f.vx * (boosting ? 4.2 : 1);
-            f.y += f.vy * (boosting ? 4.2 : 1);
-            f.phase += f.speed * (boosting ? 2.4 : 1);
+            var step = (boosting ? 4.2 : 1) * k;
+            f.x += f.vx * step;
+            f.y += f.vy * step;
+            f.phase += f.speed * (boosting ? 2.4 : 1) * k;
 
             /* gentle drift around pointer */
             var dx = pointer.x - f.x, dy = pointer.y - f.y;
@@ -160,9 +219,10 @@
     var lastFly = 0, flyRaf = 0, flyRunning = false;
     function flyLoop(ts) {
         if (!flyRunning) return;
-        if (!document.hidden && ts - lastFly > (isMobile ? 48 : 32)) {
+        if (!document.hidden && ts - lastFly > (isMobile ? 48 : 30)) {
+            var dt = lastFly ? ts - lastFly : 33;
             lastFly = ts;
-            drawFlies();
+            drawFlies(ts, dt);
         }
         flyRaf = requestAnimationFrame(flyLoop);
     }
@@ -176,15 +236,39 @@
         if (flyRaf) cancelAnimationFrame(flyRaf);
         flyRaf = 0;
     }
-    /* ---------- foreground sparks & fireworks ---------- */
+
+    /* ---------- foreground sparks, ripples & fireworks ---------- */
     var spCanvas = document.getElementById('fx-spark');
     var sctx = spCanvas ? spCanvas.getContext('2d') : null;
     var sparks = [];
+    var ripples = [];
     var sparkRunning = false;
 
     function sparkLoop() {
         if (!sctx) return;
         sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        /* expanding click ripples */
+        for (var r = ripples.length - 1; r >= 0; r--) {
+            var rp = ripples[r];
+            rp.r += (rp.max - rp.r) * 0.14 + 0.6;
+            rp.life -= 0.035;
+            if (rp.life <= 0) { ripples.splice(r, 1); continue; }
+            sctx.globalAlpha = Math.max(0, rp.life);
+            sctx.strokeStyle = rp.color;
+            sctx.lineWidth = 1.6;
+            sctx.beginPath();
+            sctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            sctx.stroke();
+            if (rp.life > 0.55) {
+                sctx.globalAlpha = (rp.life - 0.55) * 1.6;
+                sctx.lineWidth = 1;
+                sctx.beginPath();
+                sctx.arc(rp.x, rp.y, rp.r * 0.55, 0, Math.PI * 2);
+                sctx.stroke();
+            }
+        }
+
         for (var i = sparks.length - 1; i >= 0; i--) {
             var p = sparks[i];
             p.life -= 1;
@@ -202,11 +286,30 @@
             sctx.fill();
         }
         sctx.globalAlpha = 1;
-        if (sparks.length) {
+        if (sparks.length || ripples.length) {
             requestAnimationFrame(sparkLoop);
         } else {
             sparkRunning = false;
         }
+    }
+
+    function kickSparks() {
+        if (!sparkRunning) {
+            sparkRunning = true;
+            requestAnimationFrame(sparkLoop);
+        }
+    }
+
+    function addRipple(x, y, color) {
+        if (!sctx || reduced) return;
+        ripples.push({
+            x: x, y: y,
+            r: 1,
+            max: rand(38, 62),
+            life: 1,
+            color: color || 'rgba(255,214,130,.9)'
+        });
+        kickSparks();
     }
 
     function addSparks(x, y, count, opts) {
@@ -227,11 +330,9 @@
                 life: life, maxLife: life
             });
         }
-        if (!sparkRunning) {
-            sparkRunning = true;
-            requestAnimationFrame(sparkLoop);
-        }
+        kickSparks();
     }
+    window.addRipple = addRipple;
 
     function celebrate() {
         if (reduced) { eggToast('✦ 星夜烟花 ✦'); return; }
@@ -244,6 +345,7 @@
             setTimeout(function () {
                 addSparks(pt[0], pt[1], 34, { minSpeed: 2, maxSpeed: 8.5, minLife: 40, maxLife: 82, gravity: 0.05, lift: 1.2 });
                 addSparks(pt[0], pt[1], 14, { minSpeed: 0.8, maxSpeed: 3, minLife: 50, maxLife: 90, gravity: 0.035 });
+                addRipple(pt[0], pt[1], 'rgba(255,214,130,.7)');
             }, i * 260);
         });
         eggToast('🎆 星夜烟花为你绽放');
@@ -254,12 +356,15 @@
         boost = (sec || 7) * 1000;
         document.body.classList.add('egg-fireflies');
         eggToast('✨ 萤火虫全都醒啦');
+        nextMeteor = Math.min(nextMeteor, performance.now() + 300);
         clearTimeout(fireflyBoost._t);
         fireflyBoost._t = setTimeout(function () {
+            boost = 0;
             document.body.classList.remove('egg-fireflies');
         }, (sec || 7) * 1000);
     }
     window.fireflyBoost = fireflyBoost;
+
     /* ---------- card spotlight + tilt ---------- */
     function bindCard(el) {
         if (el._fxBound) return;
@@ -285,22 +390,52 @@
         $all('.cards').forEach(bindCard);
     }
 
-    /* ---------- click spark ---------- */
+    /* ---------- click spark + ripple ---------- */
     document.addEventListener('pointerdown', function (e) {
         if (reduced) return;
         if (e.target.closest('input, textarea, select')) return;
-        addSparks(e.clientX, e.clientY, 7, { minSpeed: 0.6, maxSpeed: 3.2, minLife: 16, maxLife: 32, gravity: 0.03 });
+        addRipple(e.clientX, e.clientY);
+        addSparks(e.clientX, e.clientY, 8, { minSpeed: 0.6, maxSpeed: 3.4, minLife: 16, maxLife: 34, gravity: 0.03 });
     }, { passive: true });
 
-    /* ---------- stagger entrance ---------- */
+    /* ---------- pointer parallax ---------- */
+    var pxRaf = 0, rawX = 0, rawY = 0;
+    function applyParallax() {
+        pxRaf = 0;
+        var nx = (rawX / window.innerWidth - 0.5) * 2;
+        var ny = (rawY / window.innerHeight - 0.5) * 2;
+        var root = document.documentElement.style;
+        root.setProperty('--pgx', nx.toFixed(3));
+        root.setProperty('--pgy', ny.toFixed(3));
+    }
+    document.addEventListener('pointermove', function (e) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        if (reduced || isMobile) return;
+        rawX = e.clientX;
+        rawY = e.clientY;
+        if (pxRaf) return;
+        pxRaf = requestAnimationFrame(applyParallax);
+    }, { passive: true });
+
+    /* ---------- stagger entrance (triggered when loading mask lifts) ---------- */
+    var revealed = false;
     function staggerIn() {
         if (reduced) return;
-        var items = $all('.main-img, #switchmore, #social, .line, #hitokoto, #upWeather, #quick-links .link-card');
+        /* 只选首屏可见元素，避免抽屉内元素在展开时被延迟隐藏 */
+        var items = $all('.main-img, #switchmore, #social, .main-right > .line, #hitokoto, #upWeather, #quick-links .link-card');
         items.forEach(function (el, i) {
             el.classList.add('stagger-in');
-            el.style.animationDelay = (0.06 * i) + 's';
+            el.style.animationDelay = (0.055 * i) + 's';
         });
     }
+    function revealFx() {
+        if (revealed) return;
+        revealed = true;
+        /* 等一帧，确保 loading 遮罩退场时动画正好开始 */
+        requestAnimationFrame(function () { window.setTimeout(staggerIn, 140); });
+    }
+    window.__revealFx = revealFx;
 
     /* ---------- easter egg 1: konami code -> fireworks ---------- */
     var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -332,6 +467,7 @@
                 img.classList.add('egg-spin');
                 setTimeout(function () { img.classList.remove('egg-spin'); }, 1200);
                 var r = img.getBoundingClientRect();
+                addRipple(r.left + r.width / 2, r.top + r.height / 2, 'rgba(255,159,196,.9)');
                 addSparks(r.left + r.width / 2, r.top + r.height / 2, 40, {
                     minSpeed: 1.5, maxSpeed: 6, minLife: 36, maxLife: 70, gravity: -0.02,
                     colors: ['#ff9fc4', '#ffd479', '#ffffff']
@@ -433,14 +569,10 @@
         var flyBtn = document.getElementById('egg-fireflies');
         if (flyBtn) flyBtn.addEventListener('click', function () { fireflyBoost(9); closeEggModal(); });
 
-        document.addEventListener('pointermove', function (e) {
-            pointer.x = e.clientX;
-            pointer.y = e.clientY;
-        }, { passive: true });
-
         if (!reduced && ctx) {
             sizeCanvas(bgCanvas, ctx);
             initFlies();
+            nextMeteor = performance.now() + rand(1600, 3600);
             startFlies();
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden) stopFlies();
@@ -454,8 +586,8 @@
             if (sctx) sizeCanvas(spCanvas, sctx);
         });
 
-        /* stagger reveal after the loading mask fades */
-        window.setTimeout(staggerIn, 500);
+        /* 兜底：若主脚本未及时触发揭示（异常情况），2.8s 后也播放入场 */
+        window.setTimeout(revealFx, 2800);
     }
 
     if (document.readyState === 'loading') {

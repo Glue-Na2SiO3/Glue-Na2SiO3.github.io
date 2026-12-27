@@ -27,13 +27,14 @@
     <link rel="dns-prefetch" href="https://t.alcy.cc">
     <link rel="dns-prefetch" href="https://api.injahow.cn">
     <link rel="preload" as="font" type="font/woff2" href="./css/font/MiSans-Regular.subset.woff2" crossorigin>
+    <link rel="preload" as="image" href="./img/background2.webp">
+    <link rel="preload" as="font" type="font/woff2" href="./css/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
 
-    <!-- 依赖：统一使用国内更快的 BootCDN；APlayer 与统计脚本延后按需加载 -->
-    <script defer src="https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script defer src="https://cdn.bootcdn.net/ajax/libs/izitoast/1.4.0/js/iziToast.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/izitoast/1.4.0/css/iziToast.min.css">
-    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+    <!-- 图标与基础依赖全部本地化，摆脱 CDN 抖动；APlayer 与统计脚本按需加载 -->
+    <link rel="stylesheet" href="./css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="./css/iziToast.min.css">
+    <script defer src="./js/vendor/jquery.min.js"></script>
+    <script defer src="./js/vendor/iziToast.min.js"></script>
 
     <!-- 本地样式与图标 -->
     <link rel="stylesheet" href="./css/style.css">
@@ -41,6 +42,7 @@
     <link rel="stylesheet" href="./css/loading.css">
     <link rel="stylesheet" href="./css/animation.css">
     <link rel="stylesheet" href="./css/fx.css">
+    <link rel="stylesheet" href="./css/v4.css">
     <link rel="icon" href="./favicon.ico">
     <link rel="apple-touch-icon" href="./img/icon/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.json">
@@ -67,9 +69,9 @@
     <section id="section" class="section">
         <!-- 背景层 -->
         <div class="bg-all">
-            <img id="bg" alt="" aria-hidden="true" decoding="async" onerror="this.classList.add('error')">
+            <img id="bg" src="./img/background2.webp" alt="" aria-hidden="true" decoding="async" onerror="this.classList.add('error')">
             <div class="cover"></div>
-            <div class="aurora"></div>
+            <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
             <canvas id="fx-canvas" aria-hidden="true"></canvas>
         </div>
         <!-- 鼠标指针 -->
@@ -83,7 +85,9 @@
                     <div class="col left">
                         <div class="main-left">
                             <div class="main-img">
-                                <img id="logo-img" src="./img/icon/logo.png" alt="秋萤野马" decoding="async">
+                                <div class="avatar-wrap">
+                                    <img id="logo-img" src="./img/icon/logo.png" alt="秋萤野马" decoding="async">
+                                </div>
                                 <div class="img-title">
                                     <div class="title-line">
                                         <span class="img-title-big" id="logo-text-1">秋萤野马</span>
@@ -130,7 +134,7 @@
                                 <div class="col hitokotos">
                                     <!-- 一言 -->
                                     <div class="hitokoto cards" id="hitokoto" title="点击换一句">
-                                        <div class="open-music fixed-top" id="open-music">
+                                        <div class="open-music fixed-top" id="open-music" role="button" tabindex="0" title="打开音乐播放器" aria-label="打开音乐播放器">
                                             <i class="fa-solid fa-compact-disc"></i><span>&nbsp;打开音乐播放器</span>
                                         </div>
                                         <div class="card-label quote-head">
@@ -158,6 +162,7 @@
                                                 <i class="fa-solid fa-forward-step" id="next" role="button" tabindex="0" aria-label="下一首"></i>
                                             </div>
                                             <div class="music-menu">
+                                                <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                                                 <div class="music-text"><span id="music-name">未播放音乐</span></div>
                                                 <div class="music-volume" style="display: none;">
                                                     <div id="volume-ico"><i class="fa-solid fa-volume-low"></i></div>
@@ -223,7 +228,7 @@
 
                 <!-- 展开菜单按钮 -->
                 <div class="menu" id="switchmenu">
-                    <a class="munu-button cards" id="menu"><i class="fa-solid fa-bars"></i></a>
+                    <a class="munu-button cards" id="menu" role="button" tabindex="0" aria-label="展开功能菜单"><i class="fa-solid fa-bars"></i></a>
                 </div>
 
                 <!-- 更多抽屉 -->
@@ -275,6 +280,7 @@
                         <i class="fa-solid fa-angle-right"></i>
                     </div>
                     <div class="api-check" id="api-check">
+                        <button class="api-retry" id="api-retry" type="button"><i class="fa-solid fa-rotate-right"></i> 重新检测全部接口</button>
                         <a class="api-item" data-api="hitokoto" href="https://v1.hitokoto.cn?max_length=24" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-quote-right"></i> 一言服务</span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
@@ -314,15 +320,15 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;3.6</span>
+                                <span class="version">&nbsp;v&nbsp;4.0</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
                                 <div class="accordion-item">
                                     <h2 class="accordion-header" id="headingOne">
-                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">壁纸设置</button>
+                                        <button class="accordion-button" type="button" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">壁纸设置</button>
                                     </h2>
-                                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordion">
+                                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne">
                                         <div class="accordion-body">
                                             <div class="set">
                                                 <div class="wallpaper" id="wallpaper">
@@ -337,11 +343,17 @@
                                 </div>
                                 <div class="accordion-item">
                                     <h2 class="accordion-header" id="headingTwo">
-                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">更新日志</button>
+                                        <button class="accordion-button collapsed" type="button" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">更新日志</button>
                                     </h2>
-                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordion">
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 全新极光流体背景、胶片颗粒与玻璃高光卡片</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 头像流光光环、状态胶囊与九宫格彩色图标磁贴</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 流星雨、点击涟漪、指针视差与揭示联动入场</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 音乐播放律动条、进度条流光与数字渐变时钟</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 移除 Bootstrap，图标与基础依赖本地化，首屏更快更稳</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 接口自检支持一键重测并显示延迟与状态灯</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.6 修复字体 404，MiSans / Pacifico 正常加载</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.6 依赖迁至 BootCDN 并延迟加载，音乐按需初始化</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.6 壁纸源换成 alcy 必应美图，移除慢速接口</span>
@@ -412,6 +424,5 @@
     <script defer src="./js/set.js"></script>
     <script defer src="./js/time.js"></script>
     <script defer src="./js/fx.js"></script>
-    <script defer src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.1.0/js/bootstrap.min.js"></script>
 </body>
 </html>

@@ -57,6 +57,8 @@
     var nextMeteor = 0;
     var boost = 0;
     var pointer = { x: -999, y: -999 };
+    var glowEl = document.getElementById('g-pointer-1');
+    var glow = { x: -200, y: -200, tx: -200, ty: -200 };
 
     function sizeCanvas(c, context) {
         if (!c || !context) return;
@@ -223,6 +225,11 @@
             var dt = lastFly ? ts - lastFly : 33;
             lastFly = ts;
             drawFlies(ts, dt);
+            if (glowEl && !isMobile) {
+                glow.x += (glow.tx - glow.x) * 0.14;
+                glow.y += (glow.ty - glow.y) * 0.14;
+                glowEl.style.transform = 'translate3d(' + (glow.x - 23).toFixed(1) + 'px,' + (glow.y - 23).toFixed(1) + 'px,0)';
+            }
         }
         flyRaf = requestAnimationFrame(flyLoop);
     }
@@ -411,6 +418,8 @@
     document.addEventListener('pointermove', function (e) {
         pointer.x = e.clientX;
         pointer.y = e.clientY;
+        glow.tx = e.clientX;
+        glow.ty = e.clientY;
         if (reduced || isMobile) return;
         rawX = e.clientX;
         rawY = e.clientY;

@@ -452,7 +452,8 @@ for (var day of days) {
 var shoemore = false;
 $('#switchmore').on('click', function () {
     shoemore = !shoemore;
-    if (shoemore && $(document).width() >= 990) {
+    if (shoemore) {
+        /* 桌面与移动端统一：点击简介卡片展开「更多」抽屉 */
         $('#container').attr('class', 'container mores');
         $('#change').text('Oops !');
         $('#change1').text('哎呀，这都被你发现了（再点击一次可关闭）');
@@ -624,6 +625,21 @@ document.querySelectorAll('#accordion .accordion-button').forEach(function (btn)
         }
     });
 });
+
+/* 移动端「更多功能」入口 + 键盘可达性 */
+var mobileMoreEntry = document.getElementById('mobile-more-entry');
+if (mobileMoreEntry) {
+    mobileMoreEntry.addEventListener('click', function () { $('#switchmore').trigger('click'); });
+    mobileMoreEntry.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#switchmore').trigger('click'); }
+    });
+}
+var menuBtn = document.getElementById('menu');
+if (menuBtn) {
+    menuBtn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#switchmenu').trigger('click'); }
+    });
+}
 
 /* 接口自检：一键重新检测 */
 var apiRetryBtn = document.getElementById('api-retry');

@@ -35,6 +35,11 @@
         if (id) document.documentElement.setAttribute('data-theme', id);
         else document.documentElement.removeAttribute('data-theme');
         try { localStorage.setItem('site-theme', id); } catch (e) {}
+        /* 主题切换时短暂开启颜色过渡 */
+        var root = document.documentElement;
+        root.classList.add('theme-anim');
+        clearTimeout(applyTheme._t);
+        applyTheme._t = setTimeout(function () { root.classList.remove('theme-anim'); }, 700);
     }
     try {
         var savedTheme = localStorage.getItem('site-theme');
@@ -288,9 +293,20 @@
             var alpha = Math.max(0, p.life / p.maxLife);
             sctx.globalAlpha = alpha;
             sctx.fillStyle = p.color;
-            sctx.beginPath();
-            sctx.arc(p.x, p.y, Math.max(0.4, p.size * alpha), 0, Math.PI * 2);
-            sctx.fill();
+            if (p.rect) {
+                /* 彩纸屑：旋转的小矩形，带一点横向摆动 */
+                p.rot += p.vr;
+                p.x += Math.sin(p.life * 0.09 + p.rot) * 0.6;
+                sctx.save();
+                sctx.translate(p.x, p.y);
+                sctx.rotate(p.rot);
+                sctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                sctx.restore();
+            } else {
+                sctx.beginPath();
+                sctx.arc(p.x, p.y, Math.max(0.4, p.size * alpha), 0, Math.PI * 2);
+                sctx.fill();
+            }
         }
         sctx.globalAlpha = 1;
         if (sparks.length || ripples.length) {
@@ -327,14 +343,20 @@
             var ang = opts.angle != null ? opts.angle + rand(-0.5, 0.5) : rand(0, Math.PI * 2);
             var spd = rand(opts.minSpeed || 1.5, opts.maxSpeed || 6.5);
             var life = Math.round(rand(opts.minLife || 26, opts.maxLife || 58));
+            var isRect = !!opts.rect;
             sparks.push({
                 x: x, y: y,
-                vx: Math.cos(ang) * spd,
+                vx: Math.cos(ang) * spd * (isRect ? 1.8 : 1),
                 vy: Math.sin(ang) * spd - (opts.lift || 0),
                 gravity: opts.gravity != null ? opts.gravity : 0.045,
                 size: rand(1.2, 3.2),
                 color: colors[(Math.random() * colors.length) | 0],
-                life: life, maxLife: life
+                life: life, maxLife: life,
+                rect: isRect,
+                w: isRect ? rand(4, 7.5) : 0,
+                h: isRect ? rand(2, 4) : 0,
+                rot: isRect ? rand(0, Math.PI * 2) : 0,
+                vr: isRect ? rand(-0.28, 0.28) : 0
             });
         }
         kickSparks();
@@ -354,6 +376,16 @@
                 addSparks(pt[0], pt[1], 14, { minSpeed: 0.8, maxSpeed: 3, minLife: 50, maxLife: 90, gravity: 0.035 });
                 addRipple(pt[0], pt[1], 'rgba(255,214,130,.7)');
             }, i * 260);
+        });
+        /* 彩纸屑从上方飘落 */
+        [0, 220, 460].forEach(function (delay) {
+            setTimeout(function () {
+                addSparks(w * rand(0.25, 0.75), -12, 22, {
+                    angle: Math.PI / 2, minSpeed: 0.8, maxSpeed: 2.6, minLife: 120, maxLife: 200,
+                    gravity: 0.045, rect: true,
+                    colors: ['#ffd479', '#9bd7ff', '#ff9fc4', '#b39dff', '#7ef0c4', '#ffffff']
+                });
+            }, delay);
         });
         eggToast('🎆 星夜烟花为你绽放');
     }

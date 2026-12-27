@@ -64,6 +64,13 @@ function initMusicPlayer(data) {
         $("#play").html("<i class='fa-solid fa-pause'></i>");
         $("#music-name").text(nowPlaying);
         $('#music').addClass('playing');
+        /* 取当前曲目封面作为播放时的模糊背景 */
+        try {
+            var cur = ap.list && ap.list.audios ? ap.list.audios[ap.list.index] : null;
+            if (cur && cur.cover) {
+                $('#music').css('--music-cover', 'url("' + String(cur.cover).replace(/"/g, '%22') + '")');
+            }
+        } catch (e) {}
         if ($(document).width() >= 990) {
             $('.power').css("cssText", "display:none");
             $('#lrc').css("cssText", "display:block !important");

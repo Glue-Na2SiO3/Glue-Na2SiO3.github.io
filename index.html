@@ -32,7 +32,8 @@
 
     <!-- 图标与基础依赖全部本地化，摆脱 CDN 抖动；APlayer 与统计脚本按需加载 -->
     <link rel="stylesheet" href="./css/fontawesome/all.min.css">
-    <link rel="stylesheet" href="./css/iziToast.min.css">
+    <link rel="preload" as="style" href="./css/iziToast.min.css" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="./css/iziToast.min.css"></noscript>
     <script defer src="./js/vendor/jquery.min.js"></script>
     <script defer src="./js/vendor/iziToast.min.js"></script>
 
@@ -357,6 +358,7 @@
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 头像流光光环、状态胶囊与九宫格彩色图标磁贴</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 流星雨、点击涟漪、指针视差与揭示联动入场</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 音乐播放律动条、进度条流光与数字渐变时钟</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 音乐封面氛围光、烟花彩纸屑、移动端更多抽屉与主题过渡</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 移除 Bootstrap，图标与基础依赖本地化，首屏更快更稳</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 接口自检支持一键重测并显示延迟与状态灯</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v3.6 修复字体 404，MiSans / Pacifico 正常加载</span>

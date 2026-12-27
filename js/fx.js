@@ -40,11 +40,22 @@
         root.classList.add('theme-anim');
         clearTimeout(applyTheme._t);
         applyTheme._t = setTimeout(function () { root.classList.remove('theme-anim'); }, 700);
+        /* 同步设置弹窗里的主题 chips */
+        document.querySelectorAll('.theme-chip').forEach(function (chip) {
+            chip.classList.toggle('active', (chip.getAttribute('data-theme-opt') || '') === (id || ''));
+        });
     }
     try {
         var savedTheme = localStorage.getItem('site-theme');
         if (savedTheme) applyTheme(savedTheme);
     } catch (e) {}
+    /* 设置弹窗主题选择 */
+    document.querySelectorAll('.theme-chip').forEach(function (chip) {
+        chip.classList.toggle('active', (chip.getAttribute('data-theme-opt') || '') === (document.documentElement.getAttribute('data-theme') || ''));
+        chip.addEventListener('click', function () {
+            applyTheme(chip.getAttribute('data-theme-opt') || '');
+        });
+    });
     function cycleTheme() {
         var cur = document.documentElement.getAttribute('data-theme') || '';
         var idx = 0;

@@ -41,6 +41,13 @@ function initMusicPlayer(data) {
     });
     musicPlayer = ap;
 
+    /* 初始唱片封面（第一首） */
+    try {
+        if (data && data[0] && data[0].cover) {
+            $('#music').css('--disc-cover', 'url("' + String(data[0].cover).replace(/"/g, '%22') + '")');
+        }
+    } catch (e) {}
+
     /* 底栏歌词 */
     setInterval(function () {
         var lrc = $("<span class='lrc-show'></span>");
@@ -68,7 +75,8 @@ function initMusicPlayer(data) {
         try {
             var cur = ap.list && ap.list.audios ? ap.list.audios[ap.list.index] : null;
             if (cur && cur.cover) {
-                $('#music').css('--music-cover', 'url("' + String(cur.cover).replace(/"/g, '%22') + '")');
+                var coverUrl = 'url("' + String(cur.cover).replace(/"/g, '%22') + '")';
+                $('#music').css('--music-cover', coverUrl).css('--disc-cover', coverUrl);
             }
         } catch (e) {}
         if ($(document).width() >= 990) {

@@ -9,6 +9,9 @@
     <meta name="theme-color" content="#0d1020">
     <meta name="color-scheme" content="dark">
     <link rel="canonical" href="https://glue-na2sio3.github.io/">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"秋萤野马","alternateName":"秋萤野马 · 21 世纪小站","url":"https://glue-na2sio3.github.io/","description":"收录常用入口、前端百宝箱与实时状态的小站","inLanguage":"zh-CN","author":{"@type":"Person","name":"Glue-Na2SiO3","url":"https://github.com/Glue-Na2SiO3"}}
+    </script>
     <!-- Open Graph / 分享卡片 -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="秋萤野马">
@@ -23,6 +26,7 @@
     <link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.bootcdn.net">
     <link rel="preconnect" href="https://api.open-meteo.com">
+    <link rel="preconnect" href="https://ipinfo.io" crossorigin>
     <link rel="dns-prefetch" href="https://ipinfo.io">
     <link rel="dns-prefetch" href="https://t.alcy.cc">
     <link rel="dns-prefetch" href="https://api.injahow.cn">
@@ -163,6 +167,7 @@
                                                 <i class="fa-solid fa-forward-step" id="next" role="button" tabindex="0" aria-label="下一首"></i>
                                             </div>
                                             <div class="music-menu">
+                                                <span class="disc" id="music-disc" aria-hidden="true"></span>
                                                 <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                                                 <div class="music-text"><span id="music-name">未播放音乐</span></div>
                                                 <div class="music-volume" style="display: none;">
@@ -286,33 +291,43 @@
                         <i class="fa-solid fa-angle-right"></i>
                     </div>
                     <div class="api-check" id="api-check">
-                        <button class="api-retry" id="api-retry" type="button"><i class="fa-solid fa-rotate-right"></i> 重新检测全部接口</button>
+                        <div class="api-summary" id="api-summary">
+                            <span class="api-summary-text" id="api-summary-text"><i class="fa-solid fa-satellite-dish"></i> 正在检测接口…</span>
+                            <button class="api-retry" id="api-retry" type="button"><i class="fa-solid fa-rotate-right"></i> 重新检测</button>
+                        </div>
                         <a class="api-item" data-api="hitokoto" href="https://v1.hitokoto.cn?max_length=24" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-quote-right"></i> 一言服务</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="poetry" href="https://v1.jinrishici.com/all.json" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-scroll"></i> 每日诗词</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="weather" href="https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code,wind_speed_10m" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-cloud-sun"></i> 实时天气</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="geo" href="https://ipinfo.io/json" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-location-crosshairs"></i> IP 定位</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="wallpaper" href="https://t.alcy.cc/bd" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-image"></i> 壁纸服务</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="music" href="https://api.injahow.cn/meting/?server=netease&type=playlist&id=7452421335" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-music"></i> 音乐歌单</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                         <a class="api-item" data-api="cdn" href="https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js" target="_blank" rel="noopener">
                             <span class="api-name"><i class="fa-solid fa-bolt"></i> 静态资源 CDN</span>
+                            <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
                     </div>
@@ -326,7 +341,7 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;4.0</span>
+                                <span class="version">&nbsp;v&nbsp;5.0</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
@@ -354,6 +369,11 @@
                                     <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.0 接口自检新增延迟可视化进度条与 7 项汇总状态</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.0 音乐面板旋转唱片与曲目封面联动</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.0 设置弹窗新增主题外观面板（暖金 / 冰蓝 / 樱粉）</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.0 加载页光带进度、键盘焦点环、选区与自定义滚动条</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.0 新增 404 页面、sitemap、robots 与结构化数据</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 全新极光流体背景、胶片颗粒与玻璃高光卡片</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 头像流光光环、状态胶囊与九宫格彩色图标磁贴</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v4.0 流星雨、点击涟漪、指针视差与揭示联动入场</span>
@@ -377,6 +397,21 @@
                                                 <span class="uptext"><i class="fa-solid fa-screwdriver-wrench"></i>&nbsp;修复占位链接、字体路径与移动端布局</span>
                                                 <span class="uptext"><i class="fa-solid fa-rotate-left"></i>&nbsp;<a href="https://github.com/imsyy/home" target="_blank" rel="noopener" style="color:#efefef">原模板 imsyv/home</a> · <a href="./baibaoxiang/index.html" style="color:#efefef">打开百宝箱</a></span>
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">主题外观</button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree">
+                                        <div class="accordion-body">
+                                            <div class="theme-picker" id="theme-picker" role="group" aria-label="主题配色">
+                                                <button type="button" class="theme-chip" data-theme-opt=""><span class="sw sw-gold"></span>暖金</button>
+                                                <button type="button" class="theme-chip" data-theme-opt="ice"><span class="sw sw-ice"></span>冰蓝</button>
+                                                <button type="button" class="theme-chip" data-theme-opt="sakura"><span class="sw sw-sakura"></span>樱粉</button>
+                                            </div>
+                                            <p class="theme-tip">也可以连点头像 5 次、时钟 3 次，或输入 firefly / yinghuo 发现隐藏彩蛋。</p>
                                         </div>
                                     </div>
                                 </div>

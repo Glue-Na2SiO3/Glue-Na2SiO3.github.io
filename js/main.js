@@ -172,6 +172,19 @@ function loadPoetryApi() {
         });
 }
 
+/* 从本地备用池取一条与当前展示不同的文案，避免回退时看起来"没切换" */
+function pickLocalQuote(pool, exclude) {
+    if (!pool || !pool.length) return ['暂无文案', '本地'];
+    let p = pool[Math.floor(Math.random() * pool.length)];
+    for (let i = 0; i < 6 && exclude && p[0] === exclude; i++) {
+        p = pool[Math.floor(Math.random() * pool.length)];
+    }
+    return p;
+}
+function currentQuoteText() {
+    const el = document.getElementById('hitokoto_text');
+    return el ? el.textContent.trim() : '';
+}
 function loadQuote(mode) {
     quoteMode = mode || quoteMode;
     if (quoteMode === 'daily') {
@@ -181,12 +194,12 @@ function loadQuote(mode) {
     }
     if (quoteMode === 'poetry') {
         return loadPoetryApi().catch(() => {
-            const p = LOCAL_POEMS[Math.floor(Math.random() * LOCAL_POEMS.length)];
+            const p = pickLocalQuote(LOCAL_POEMS, currentQuoteText());
             renderQuote(p[0], p[1]);
         });
     }
     return loadHitokotoApi().catch(loadPoetryApi).catch(() => {
-        const h = LOCAL_HITOKOTO[Math.floor(Math.random() * LOCAL_HITOKOTO.length)];
+        const h = pickLocalQuote(LOCAL_HITOKOTO, currentQuoteText());
         renderQuote(h[0], h[1]);
     });
 }
@@ -532,12 +545,44 @@ const API_TARGETS = {
     cdn: 'https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js'
 };
 
+const API_METER_MAX = 1500;
+function updateApiSummary() {
+    const box = document.getElementById('api-summary-text');
+    if (!box) return;
+    const items = [...document.querySelectorAll('.api-item')];
+    const okItems = items.filter(i => i.classList.contains('ok'));
+    const done = items.filter(i => i.classList.contains('ok') || i.classList.contains('fail'));
+    const bad = done.length - okItems.length;
+    if (done.length < items.length) {
+        box.className = 'api-summary-text';
+        box.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> 正在检测接口… ' + done.length + ' / ' + items.length;
+        return;
+    }
+    const lat = okItems.map(i => parseInt(i.dataset.ms || '0', 10) || 0);
+    const avg = lat.length ? Math.round(lat.reduce((a, b) => a + b, 0) / lat.length) : 0;
+    if (bad === 0) {
+        box.className = 'api-summary-text ok';
+        box.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + items.length + ' / ' + items.length + ' 项全部正常 · 平均 ' + avg + 'ms';
+    } else {
+        box.className = 'api-summary-text bad';
+        box.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + okItems.length + ' / ' + items.length + ' 项正常 · ' + bad + ' 项异常';
+    }
+}
 function setApiBadge(key, ok, ms) {
     const item = document.querySelector(`.api-item[data-api="${key}"]`);
     if (!item) return;
     const badge = item.querySelector('.api-badge');
     badge.textContent = ok ? `正常 ${ms}ms` : '异常';
     badge.className = 'api-badge ' + (ok ? 'ok' : 'fail');
+    item.classList.toggle('ok', !!ok);
+    item.classList.toggle('fail', !ok);
+    item.dataset.ms = ok ? String(ms) : '0';
+    const meter = item.querySelector('.api-meter i');
+    if (meter) {
+        const pct = ok ? Math.min(100, Math.max(10, Math.round(ms / API_METER_MAX * 100))) : 100;
+        meter.style.width = pct + '%';
+    }
+    updateApiSummary();
 }
 
 function checkApi(key, url, opts, attempt) {
@@ -546,7 +591,7 @@ function checkApi(key, url, opts, attempt) {
     const start = performance.now();
     const init = { cache: 'no-store' };
     if (opts.noCors) init.mode = 'no-cors';
-    return fetchWithTimeout(url, 10000, init)
+    return fetchWithTimeout(url, opts.timeout || 10000, init)
         .then(res => {
             if (opts.noCors) return res.type === 'opaque' || res.ok;
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -563,6 +608,12 @@ function checkApi(key, url, opts, attempt) {
             /* 网络抖动时自动重试一次，避免误报异常 */
             if (attempt < 2) {
                 setTimeout(() => checkApi(key, url, opts, attempt + 1), 650);
+                return;
+            }
+            /* 主源彻底失败后尝试备用源（仅用于校验服务可用性） */
+            if (opts.fallbackUrl) {
+                var fb = opts.fallbackNoCors ? { noCors: true } : { json: true, validate: opts.fallbackValidate };
+                setTimeout(function () { checkApi(key, opts.fallbackUrl, fb); }, 200);
                 return;
             }
             setApiBadge(key, false, 0);
@@ -596,10 +647,23 @@ function checkImageApi(key, url, attempt) {
 }
 
 function runApiChecks() {
+    document.querySelectorAll('.api-item').forEach(function (item) {
+        item.classList.remove('ok', 'fail');
+        delete item.dataset.ms;
+        const meter = item.querySelector('.api-meter i');
+        if (meter) meter.style.width = '0%';
+        const badge = item.querySelector('.api-badge');
+        if (badge) { badge.textContent = '检测中'; badge.className = 'api-badge'; }
+    });
+    updateApiSummary();
     checkApi('hitokoto', API_TARGETS.hitokoto, { json: true, validate: d => !!(d && d.hitokoto) });
     checkApi('poetry', API_TARGETS.poetry, { json: true, validate: d => !!(d && d.content) });
     checkApi('weather', API_TARGETS.weather, { json: true, validate: d => !!(d && d.current) });
-    checkApi('geo', API_TARGETS.geo, { json: true, validate: d => !!(d && d.loc) });
+    checkApi('geo', API_TARGETS.geo, {
+        json: true, validate: d => !!(d && d.loc), timeout: 7000,
+        fallbackUrl: 'https://api.ip.sb/geoip',
+        fallbackNoCors: true
+    });
     checkImageApi('wallpaper', API_TARGETS.wallpaper);
     checkApi('music', API_TARGETS.music, { json: true, validate: d => Array.isArray(d) && d.length > 0 });
     checkApi('cdn', API_TARGETS.cdn + '?t=' + Date.now(), { noCors: true });

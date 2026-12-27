@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d1020">
+    <meta name="robots" content="noindex">
+    <title>404 · 走丢了 · 秋萤野马</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: #090b16;
+            color: #eef1fb;
+            font-family: "MiSans", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(0);
+            pointer-events: none;
+            animation: drift 18s ease-in-out infinite alternate;
+        }
+        .orb.a { width: 46vw; height: 46vw; left: -10vw; top: -12vw; background: radial-gradient(circle at 40% 40%, rgba(139, 106, 255, .45), transparent 68%); }
+        .orb.b { width: 40vw; height: 40vw; right: -8vw; bottom: -12vw; background: radial-gradient(circle at 55% 45%, rgba(255, 178, 110, .38), transparent 68%); animation-duration: 24s; }
+        .orb.c { width: 32vw; height: 32vw; right: 22vw; top: -10vw; background: radial-gradient(circle at 50% 50%, rgba(110, 196, 255, .3), transparent 68%); animation-duration: 30s; }
+        @keyframes drift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(4vw, 5vh, 0) scale(1.12); }
+        }
+        .card {
+            position: relative;
+            z-index: 1;
+            width: min(92vw, 620px);
+            padding: 44px 36px 36px;
+            text-align: center;
+            border-radius: 26px;
+            background: linear-gradient(158deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 42%, rgba(11, 14, 27, .55));
+            border: 1px solid rgba(255, 255, 255, .14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 26px 70px rgba(0, 0, 0, .5);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .code {
+            font-size: clamp(5rem, 17vw, 8.6rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: .06em;
+            background: linear-gradient(100deg, #ffd479, #ff9fc4 45%, #9bd7ff 80%, #ffd479);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 5s linear infinite;
+            filter: drop-shadow(0 10px 34px rgba(255, 212, 121, .22));
+        }
+        @keyframes shine { to { background-position: 220% center; } }
+        h1 { margin: 14px 0 8px; font-size: 1.16rem; font-weight: 600; letter-spacing: .06em; }
+        p { margin: 0 auto 26px; max-width: 380px; color: #a7aec7; font-size: .86rem; line-height: 1.9; }
+        .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        a.btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            border-radius: 999px;
+            font-size: .86rem;
+            text-decoration: none;
+            color: #0b0e1c;
+            background: linear-gradient(135deg, #ffd479, #ffb86b);
+            box-shadow: 0 12px 30px -10px rgba(255, 212, 121, .7);
+            transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s;
+        }
+        a.btn.ghost {
+            color: #eef1fb;
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid rgba(255, 255, 255, .18);
+            box-shadow: none;
+        }
+        a.btn:hover { transform: translateY(-2px); }
+        a.btn:focus-visible { outline: 2px solid #ffd479; outline-offset: 3px; }
+        .stars { position: fixed; inset: 0; pointer-events: none; opacity: .55;
+            background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #cfe4ff, transparent), radial-gradient(1.2px 1.2px at 45% 75%, #ffe7b8, transparent), radial-gradient(1px 1px at 82% 68%, #fff, transparent), radial-gradient(1.4px 1.4px at 12% 82%, #ffd8ec, transparent);
+            animation: twinkle 5s ease-in-out infinite alternate;
+        }
+        @keyframes twinkle { from { opacity: .3; } to { opacity: .75; } }
+        @media (prefers-reduced-motion: reduce) {
+            .orb, .code, .stars { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>
+    <div class="stars" aria-hidden="true"></div>
+    <main class="card">
+        <div class="code" aria-hidden="true">404</div>
+        <h1>这一页像萤火一样不见了</h1>
+        <p>你访问的地址不存在，或者已经被搬到了别处。可以回到首页，或去百宝箱里继续逛逛。</p>
+        <div class="actions">
+            <a class="btn" href="/">返回首页</a>
+            <a class="btn ghost" href="/baibaoxiang/index.html">打开百宝箱</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1039,8 +1039,144 @@ input:focus-visible,
     .api-summary-text { font-size: .76rem; }
 }
 
+/* ---------------- v5.1 首页 GitHub 项目入口 ---------------- */
+#link-icon-8 { --ic1: 150, 140, 255; --ic2: 80, 170, 255; }
+#link-icon-9 { --ic1: 255, 150, 200; --ic2: 255, 190, 120; }
+.link-card.gh { position: relative; }
+.link-card.gh::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6ee7b7;
+    box-shadow: 0 0 0 0 rgba(110, 231, 183, .6), 0 0 10px rgba(110, 231, 183, .9);
+    animation: ghPulse 2.4s ease-out infinite;
+}
+@keyframes ghPulse {
+    0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, .55), 0 0 10px rgba(110, 231, 183, .9); }
+    70% { box-shadow: 0 0 0 7px rgba(110, 231, 183, 0), 0 0 10px rgba(110, 231, 183, .9); }
+    100% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0), 0 0 10px rgba(110, 231, 183, .9); }
+}
+
+.gh-cta {
+    position: relative;
+    margin-top: 16px;
+    max-width: 470px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 12px;
+    border-radius: 18px;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(115deg, rgba(var(--accent-rgb), .18), rgba(var(--accent2-rgb), .09) 52%, rgba(255, 255, 255, .035));
+    border: 1px solid rgba(var(--accent-rgb), .3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 16px 38px -24px rgba(var(--accent-rgb), .85);
+    overflow: hidden;
+    transition: transform .4s var(--ease-out), border-color .35s, box-shadow .4s;
+}
+.gh-cta::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22), transparent);
+    transform: skewX(-18deg);
+    transition: left .85s var(--ease-out);
+    pointer-events: none;
+}
+.gh-cta:hover {
+    transform: translateY(-3px);
+    border-color: rgba(var(--accent-rgb), .62);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 22px 46px -22px rgba(var(--accent-rgb), .95), 0 0 34px -12px rgba(var(--accent-rgb), .55);
+}
+.gh-cta:hover::before { left: 130%; }
+.gh-cta-icon {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.06rem;
+    color: #1c1507;
+    background: linear-gradient(140deg, #ffe4a6, #ffc46b);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 8px 18px -8px rgba(255, 196, 107, .85);
+    transition: transform .45s var(--ease-out);
+}
+.gh-cta:hover .gh-cta-icon { transform: rotate(-8deg) scale(1.08); }
+.gh-cta-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4; }
+.gh-cta-text strong { font-size: .92rem; font-weight: 700; letter-spacing: .05em; }
+.gh-cta-text small { font-size: .69rem; letter-spacing: .04em; color: var(--muted); }
+.gh-cta-arrow {
+    margin-left: auto;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: .72rem;
+    color: var(--accent);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .12);
+    transition: transform .4s var(--ease-out), background .3s;
+}
+.gh-cta:hover .gh-cta-arrow { transform: translateX(4px); background: rgba(var(--accent-rgb), .22); }
+
+/* 抽屉里的 GitHub 项目直达条 */
+.gh-more-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(115deg, rgba(var(--accent-rgb), .17), rgba(var(--accent2-rgb), .08) 60%, rgba(255, 255, 255, .03));
+    border: 1px solid rgba(var(--accent-rgb), .3);
+    transition: transform .35s var(--ease-out), border-color .3s, box-shadow .35s;
+}
+.gh-more-link:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--accent-rgb), .6);
+    box-shadow: 0 14px 30px -18px rgba(var(--accent-rgb), .95);
+}
+.gh-more-ico {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: .98rem;
+    color: #1c1507;
+    background: linear-gradient(140deg, #ffe4a6, #ffc46b);
+}
+.gh-more-txt { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.gh-more-txt strong { font-size: .86rem; letter-spacing: .04em; }
+.gh-more-txt small { font-size: .68rem; color: var(--muted); }
+.gh-more-arrow { margin-left: auto; font-size: .72rem; color: var(--accent); transition: transform .35s var(--ease-out); }
+.gh-more-link:hover .gh-more-arrow { transform: translateX(4px); }
+.foot-projects { white-space: nowrap; }
+.foot-projects i { margin-right: 2px; }
+
+@media (max-width: 720px) {
+    .gh-cta { margin: 14px auto 0; text-align: left; width: min(100%, 470px); }
+    .gh-more-link { margin-top: 10px; }
+}
+
 /* 减少动态时停止新增装饰动画 */
 @media (prefers-reduced-motion: reduce) {
+    .link-card.gh::after { animation: none; }
+    .gh-cta, .gh-cta-icon, .gh-cta-arrow { transition: none; }
+    .gh-cta:hover { transform: none; }
     .music.playing .disc { animation: none; }
     #loading-box .spinner-box::after { animation: none; opacity: .5; background-position: 50% 0; }
     #loading-box .loading-title { animation: none; -webkit-text-fill-color: #fff; }

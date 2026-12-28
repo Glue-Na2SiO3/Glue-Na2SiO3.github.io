@@ -20,6 +20,6 @@
   "link_5": ["https://www.xidian.cc/", "fa-solid fa-book-bookmark", "网址集"],
   "link_6": ["./mosi/index.html", "fa-solid fa-flask", "实验室"],
   "link_7": ["./baibaoxiang/index.html", "fa-solid fa-gift", "百宝箱"],
-  "link_8": ["./photos.html", "fa-regular fa-images", "时光相册"],
-  "link_9": ["https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io", "fa-brands fa-github", "开源源码"]
+  "link_8": ["./projects.html", "fa-brands fa-github", "GitHub 项目"],
+  "link_9": ["./photos.html", "fa-regular fa-images", "时光相册"]
 }

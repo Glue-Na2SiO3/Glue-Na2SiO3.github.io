@@ -21,6 +21,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .sub{margin:8px 0 0;color:var(--muted);font-size:.95rem}
 .back{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);font-size:.9rem;transition:.25s}
 .back:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.head-links{display:flex;flex-wrap:wrap;gap:10px}
 .toolbar{position:sticky;top:0;z-index:20;padding:16px 0;background:linear-gradient(#0d1020e8,#0d1020b0);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
 .toolrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .search{flex:1;min-width:220px;max-width:360px;position:relative}
@@ -57,7 +58,10 @@ footer{margin-top:44px;text-align:center;color:rgba(244,246,255,.4);font-size:.8
       <p class="sub">收录 81 个前端小玩意 · 点开即玩，全部本地化部署</p>
     </div>
   </div>
-  <a class="back" href="../index.html"><i class="fa-solid fa-house"></i> 返回主页</a>
+  <div class="head-links">
+    <a class="back" href="../index.html"><i class="fa-solid fa-house"></i> 返回主页</a>
+    <a class="back" href="../projects.html"><i class="fa-brands fa-github"></i> GitHub 项目</a>
+  </div>
 </header>
 <div class="toolbar">
   <div class="toolrow">

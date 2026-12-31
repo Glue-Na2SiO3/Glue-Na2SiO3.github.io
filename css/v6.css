@@ -1627,3 +1627,155 @@ body.live2d-on .mascot { display: none !important; }
     .hitokoto.flipped .quote-head, .hitokoto.flipped .hitokoto-all { transform: none !important; }
     .time[data-wea] .wea-fx::before, .time[data-wea] .wea-fx::after { animation: none !important; }
 }
+
+/* ================= v6.3 网站列表：星轨玻璃卡片 ================= */
+.line-links { margin: 22px 0 14px; gap: 10px; }
+.line-links i { font-size: .68rem; color: rgba(var(--accent-rgb), .82); filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), .6)); }
+.line-links .line-text { font-size: .94rem; letter-spacing: .2em; color: #fff; text-shadow: 0 0 18px rgba(var(--accent-rgb), .35); }
+.line-links .line-sub {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 8.5px; line-height: 1; letter-spacing: .28em; text-transform: uppercase;
+    color: rgba(255, 255, 255, .34); margin-top: 2px; white-space: nowrap;
+}
+.line-links .line-rule { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .42) 42%, rgba(255, 255, 255, .16)); }
+.line-links .line-rule:last-child { background: linear-gradient(270deg, transparent, rgba(var(--accent-rgb), .42) 42%, rgba(255, 255, 255, .16)); }
+
+#quick-links { position: relative; counter-reset: lc; }
+#quick-links::before {
+    content: ''; position: absolute; inset: -26px -18px -18px; border-radius: 30px; pointer-events: none; z-index: 0;
+    background: radial-gradient(60% 70% at 16% 0%, rgba(var(--accent-rgb), .08), transparent 70%),
+        radial-gradient(55% 65% at 88% 100%, rgba(var(--accent2-rgb), .07), transparent 72%);
+}
+#quick-links .row { gap: 12px; margin-bottom: 12px; position: relative; z-index: 1; }
+#quick-links .row:last-child { margin-bottom: 0; }
+
+#quick-links .link-card {
+    --h: 255, 201, 120;
+    --h2: 255, 146, 92;
+    position: relative;
+    height: 92px;
+    padding: 0;
+    gap: 3px;
+    border-radius: 18px;
+    overflow: hidden;
+    isolation: isolate;
+    counter-increment: lc;
+    background: linear-gradient(162deg, rgba(38, 42, 74, .62), rgba(12, 14, 30, .86) 72%);
+    border: 1px solid rgba(255, 255, 255, .085);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .28), 0 16px 34px -22px rgba(0, 0, 0, .9);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    transition: transform .45s var(--ease-out), border-color .35s ease, box-shadow .35s ease, background .35s ease;
+}
+#quick-links .link-card:hover {
+    border-color: rgba(var(--h), .46);
+    background: linear-gradient(162deg, rgba(46, 50, 86, .7), rgba(14, 16, 34, .9) 72%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 -1px 0 rgba(0, 0, 0, .28), 0 22px 44px -24px rgba(0, 0, 0, .95), 0 0 34px -14px rgba(var(--h), .6);
+}
+#quick-links .link-card:focus-visible { outline: 2px solid rgba(var(--h), .7); outline-offset: 2px; }
+
+/* 每张卡的主色：只用于光晕 / 图标描边 / 悬停高亮 */
+#link-url-1 .link-card { --h: 255, 201, 120; --h2: 255, 146, 92; }
+#link-url-2 .link-card { --h: 122, 196, 255; --h2: 96, 150, 255; }
+#link-url-3 .link-card { --h: 255, 133, 186; --h2: 186, 124, 255; }
+#link-url-4 .link-card { --h: 98, 224, 186; --h2: 74, 168, 236; }
+#link-url-5 .link-card { --h: 166, 160, 255; --h2: 116, 128, 255; }
+#link-url-6 .link-card { --h: 96, 214, 240; --h2: 86, 152, 255; }
+#link-url-7 .link-card { --h: 255, 214, 122; --h2: 255, 148, 76; }
+#link-url-8 .link-card { --h: 255, 152, 196; --h2: 255, 184, 118; }
+#link-url-9 .link-card { --h: 198, 208, 232; --h2: 134, 146, 180; }
+
+#quick-links .lc-glow {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .72; transition: opacity .4s ease;
+    background: radial-gradient(120% 120% at 14% -18%, rgba(var(--h), .3), transparent 56%),
+        radial-gradient(90% 100% at 108% 118%, rgba(var(--h2), .14), transparent 62%);
+}
+#quick-links .link-card:hover .lc-glow { opacity: 1; }
+
+#quick-links .lc-live {
+    position: absolute; left: 11px; top: 11px; width: 6px; height: 6px; border-radius: 50%; z-index: 2;
+    background: rgba(255, 255, 255, .16); transition: background .3s, box-shadow .3s;
+}
+body.radio-on #quick-links .lc-live {
+    background: #ff7aa8;
+    box-shadow: 0 0 0 3px rgba(255, 122, 168, .16), 0 0 12px rgba(255, 122, 168, .95);
+    animation: lcLive 1.5s ease-in-out infinite;
+}
+@keyframes lcLive {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(.7); opacity: .5; }
+}
+
+#quick-links .lc-no {
+    position: absolute; right: 11px; top: 9px; z-index: 2;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: .08em; color: rgba(255, 255, 255, .22);
+    transition: color .3s;
+}
+#quick-links .lc-no::before { content: counter(lc, decimal-leading-zero); }
+#quick-links .link-card:hover .lc-no { color: rgba(var(--h), .85); }
+
+/* 图标：玻璃方形 + 色相描边与辉光（替代原来的彩虹实心块） */
+#quick-links .link-card i,
+#quick-links .link-card:hover i {
+    position: relative; z-index: 2;
+    width: 42px; height: 42px;
+    border-radius: 14px;
+    display: grid !important; place-items: center;
+    margin: 0 0 1px !important;
+    font-size: 1.12rem !important;
+    color: #fff !important;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .035)) !important;
+    border: 1px solid rgba(var(--h), .38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 12px 24px -14px rgba(var(--h), .85), 0 0 20px -12px rgba(var(--h), .6);
+    text-shadow: 0 0 14px rgba(var(--h), .75);
+    filter: none;
+    transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s, border-color .35s;
+}
+#quick-links .link-card:hover i {
+    transform: translateY(-2px) scale(1.06);
+    border-color: rgba(var(--h), .68);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 16px 28px -12px rgba(var(--h), .95), 0 0 26px -6px rgba(var(--h), .7);
+    filter: none;
+}
+#quick-links .link-card:active i { transform: translateY(0) scale(.94); }
+
+#quick-links .link-name,
+#quick-links .link-card:hover .link-name {
+    position: relative; z-index: 2; font-size: .9rem; font-weight: 600; line-height: 1.15;
+    letter-spacing: .08em; color: rgba(255, 255, 255, .88); transition: color .3s, letter-spacing .3s;
+}
+#quick-links .link-card:hover .link-name { color: #fff; letter-spacing: .1em; }
+#quick-links .link-sub {
+    position: relative; z-index: 2;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 8px; line-height: 1; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(255, 255, 255, .32); transition: color .3s;
+}
+#quick-links .link-card:hover .link-sub { color: rgba(var(--h), .8); }
+
+/* 精选卡：百宝箱 / GitHub 项目 */
+#quick-links .link-card.accent { border-color: rgba(var(--h), .28); }
+#quick-links .link-card.accent .lc-glow { opacity: .9; }
+#quick-links .link-card.accent .link-name { color: rgb(var(--h)); text-shadow: 0 0 16px rgba(var(--h), .35); }
+#quick-links .link-card.accent .link-name::after { content: ' \2726'; font-size: .68em; vertical-align: .12em; opacity: .9; }
+#quick-links .link-card.accent:hover .link-name { color: rgb(var(--h)); }
+
+@media (max-width: 720px) {
+    .line-links { margin: 18px 0 12px; }
+    .line-links .line-sub { display: none; }
+    .line-links .line-text { font-size: .88rem; letter-spacing: .16em; }
+    #quick-links .row { gap: 9px; margin-bottom: 9px; }
+    #quick-links .link-card { height: 76px; border-radius: 15px; gap: 2px; }
+    #quick-links .link-card i,
+    #quick-links .link-card:hover i { width: 34px; height: 34px; border-radius: 11px; font-size: .98rem !important; }
+    #quick-links .link-name,
+    #quick-links .link-card:hover .link-name { font-size: .78rem; letter-spacing: .04em; }
+    #quick-links .link-sub { display: none; }
+    #quick-links .lc-no { font-size: 8px; right: 8px; top: 7px; }
+    #quick-links .lc-live { left: 8px; top: 8px; width: 5px; height: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.radio-on #quick-links .lc-live { animation: none; }
+    #quick-links .link-card:hover i { transform: none; }
+}

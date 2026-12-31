@@ -18,7 +18,7 @@
     var STORE_TRACK = 'site-radio-track';
     var MAX_LIST = 100;
 
-    var state = { ch: 0, idx: 0, list: [], loading: false, lrc: [], lrcAt: null };
+    var state = { ch: 0, idx: 0, list: [], loading: false, lrc: [], lrcAt: null, libIO: null };
 
     var musicEl = document.getElementById('music');
     var audio = document.getElementById('music-audio');
@@ -56,6 +56,36 @@
             localStorage.setItem(STORE_CH, String(state.ch));
             localStorage.setItem(STORE_TRACK, String(state.idx));
         } catch (e) {}
+    }
+
+    /* ---------------- 封面直链解析 ----------------
+     * 歌单接口返回的 pic 是 API 中转地址（302 到网易云 CDN），一次性加载整排封面或反复请求容易被限流，
+     * 返回 HTML 后会被浏览器 ORB 拦截。这里先按需 fetch 一次拿到 302 后的 CDN 直链并缓存，
+     * 页面上的封面图只请求直链，稳定且更快。 */
+    var coverCache = {};
+    var coverWait = {};
+    function coverDirect(t) { return (t && t.cover && coverCache[t.cover]) || ''; }
+    function resolveCover(url, cb) {
+        if (!url) { if (cb) cb(''); return; }
+        if (coverCache[url]) { if (cb) cb(coverCache[url]); return; }
+        if (coverWait[url]) { if (cb) coverWait[url].push(cb); return; }
+        coverWait[url] = cb ? [cb] : [];
+        var settled = false;
+        var timer = setTimeout(function () { done(null); }, 6000);
+        function done(direct) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            coverCache[url] = (direct && /^https?:/i.test(direct) && direct !== url) ? direct : url;
+            var list = coverWait[url] || [];
+            delete coverWait[url];
+            list.forEach(function (fn) { try { fn(coverCache[url]); } catch (e) {} });
+        }
+        try {
+            fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'force-cache' })
+                .then(function (r) { return r.arrayBuffer().then(function () { done(r.url || null); }); })
+                .catch(function () { done(null); });
+        } catch (e) { done(null); }
     }
 
     /* ---------------- 云端曲库 ---------------- */
@@ -178,6 +208,12 @@
         var el = document.getElementById('music-time');
         if (el) el.textContent = fmt(audio.currentTime) + ' / ' + (audio.duration > 0 ? fmt(audio.duration) : '--:--');
     }
+    function setCoverVars(u) {
+        if (!musicEl) return;
+        var cover = u ? 'url("' + u + '")' : 'none';
+        musicEl.style.setProperty('--disc-cover', cover);
+        musicEl.style.setProperty('--music-cover', cover);
+    }
     function paintTrack() {
         var t = track();
         var nameEl = document.getElementById('music-name');
@@ -186,9 +222,20 @@
             nameEl.title = t ? (t.channel + ' · ' + t.tag) : '秋萤电台';
         }
         if (musicEl) {
-            var cover = t && t.cover ? 'url("' + t.cover + '")' : 'none';
-            musicEl.style.setProperty('--disc-cover', cover);
-            musicEl.style.setProperty('--music-cover', cover);
+            var direct = coverDirect(t);
+            setCoverVars(direct);
+            if (t && t.cover && !direct) {
+                var key = t.cover;
+                resolveCover(key, function (u) {
+                    var cur = track();
+                    if (!cur || cur.cover !== key || !musicEl) return;
+                    setCoverVars(u);
+                    paintMediaSession();
+                });
+            }
+            /* 预取下一首封面直链，切歌时封面秒出 */
+            var nextT = state.list.length ? state.list[(state.idx + 1) % state.list.length] : null;
+            if (nextT && nextT.cover && !coverCache[nextT.cover] && !coverWait[nextT.cover]) resolveCover(nextT.cover);
         }
         $$('.mlp-item').forEach(function (b) {
             b.classList.toggle('active', parseInt(b.getAttribute('data-index'), 10) === state.idx);
@@ -214,6 +261,8 @@
     }
     function setPlayingUI(onNow) {
         if (musicEl) musicEl.classList.toggle('playing', !!onNow);
+        /* 首页九宫格「音乐」磁贴的直播呼吸灯 */
+        try { document.body.classList.toggle('radio-on', !!onNow); } catch (e) {}
         var playBtn = document.getElementById('play');
         if (playBtn) {
             playBtn.innerHTML = onNow ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
@@ -241,7 +290,7 @@
                 title: t.name,
                 artist: t.artist,
                 album: '秋萤电台 · ' + t.channel,
-                artwork: t.cover ? [{ src: t.cover, sizes: '320x320', type: 'image/jpeg' }] : []
+                artwork: (function () { var a = coverDirect(t); return a ? [{ src: a, sizes: '300x300', type: 'image/jpeg' }] : []; })()
             });
             if (playing !== undefined) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
         } catch (e) {}
@@ -399,6 +448,7 @@
     function buildLibrary() {
         var box = document.getElementById('aplayer');
         if (!box) return;
+        if (state.libIO) { try { state.libIO.disconnect(); } catch (e) {} state.libIO = null; }
         if (!state.list.length) {
             box.innerHTML = '<div class="lib-list"><div class="lib-title"><i class="fa-solid fa-compact-disc"></i><span>秋萤电台</span><small>' + (state.loading ? '正在调频…' : '曲库暂时不可用') + '</small></div></div>';
             return;
@@ -408,7 +458,7 @@
             '<div class="lib-title"><i class="fa-solid fa-compact-disc"></i><span>秋萤电台 · ' + escapeHtml(ch.name) + '</span><small>云端曲库 · ' + state.list.length + ' 首 · 自动循环</small></div>' +
             state.list.map(function (t, i) {
                 return '<button type="button" class="lib-item" data-index="' + i + '">' +
-                    '<span class="lib-cover"' + (t.cover ? ' style="background-image:url(\'' + escapeHtml(t.cover) + '\')"' : '') + '></span>' +
+                    '<span class="lib-cover"' + (t.cover ? ' data-cover="' + escapeHtml(t.cover) + '"' : '') + '></span>' +
                     '<span class="lib-txt"><b>' + escapeHtml(t.name) + '</b><small>' + escapeHtml(t.artist) + ' · ' + escapeHtml(ch.tag) + '</small></span>' +
                     '<span class="lib-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>' +
                     '</button>';
@@ -420,6 +470,25 @@
                 load(parseInt(b.getAttribute('data-index'), 10) || 0, true);
             });
         });
+        /* 曲库封面按需加载：滚到哪张才解析哪张，避免一次打完所有请求 */
+        var covers = $$('.lib-cover', box);
+        var paint = function (el) {
+            var raw = el.getAttribute('data-cover');
+            if (!raw) return;
+            resolveCover(raw, function (u) { if (u) el.style.backgroundImage = 'url("' + u + '")'; });
+        };
+        if (window.IntersectionObserver) {
+            state.libIO = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    state.libIO.unobserve(en.target);
+                    paint(en.target);
+                });
+            }, { rootMargin: '90px' });
+            covers.forEach(function (el) { if (el.getAttribute('data-cover')) state.libIO.observe(el); });
+        } else {
+            covers.forEach(paint);
+        }
     }
 
     /* ---------------- 进度条拖动 ---------------- */

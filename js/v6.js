@@ -1082,6 +1082,14 @@
             });
         });
         add('动作', '收起 / 唤出看板娘小萤', '右下角那个提灯笼的小家伙', 'fa-solid fa-wand-magic-sparkles', 'mascot 看板娘 小萤 隐藏 显示', clickEl('#pref-mascot'));
+        add('动作', '换一只看板娘（Live2D）', '仙狐 / 日和 / 春野 / 猫耳 / 米团 / 小汪，六款可换', 'fa-solid fa-shirt', 'mascot live2d 看板娘 小萤 换装 切换 模型 款式 换一只', function () {
+            if (!window.SiteLive2D || typeof window.SiteLive2D.nextModel !== 'function') {
+                toast('看板娘还在赶来的路上，稍等一下');
+                return;
+            }
+            var m = window.SiteLive2D.nextModel();
+            if (m && !window.SiteLive2D.isLoaded()) toast('已预约「' + m.title + '」，小萤上线后就换好');
+        });
         add('动作', '开关点击音效', 'WebAudio 合成的轻音反馈，默认关闭', 'fa-solid fa-volume-high', 'sound 音效 声音 静音', clickEl('#pref-sound'));
         add('动作', '开关光标拖尾', '鼠标划过时的小光点', 'fa-solid fa-arrow-pointer', 'trail 光标 拖尾 鼠标', clickEl('#pref-trail'));
         add('动作', '放一场星夜烟花', '触发隐藏彩蛋', 'fa-solid fa-fire', 'fireworks 烟花 彩蛋 celebrate', function () {
@@ -1230,6 +1238,19 @@
         bindThemePreview();
         bindToggle('pref-sound', 'sound', function (onNow) { if (onNow) sound('ok'); });
         bindToggle('pref-mascot', 'mascot', setMascotVisible);
+        on(document.getElementById('pref-live2d-next'), 'click', function () {
+            if (!window.SiteLive2D || typeof window.SiteLive2D.nextModel !== 'function') {
+                toast('看板娘还没赶来，稍等一下再试');
+                return;
+            }
+            var m = window.SiteLive2D.nextModel();
+            if (m && !window.SiteLive2D.isLoaded()) toast('已预约「' + m.title + '」，小萤上线后就是新造型');
+        });
+        document.addEventListener('site:live2d:model', function (e) {
+            var d = e.detail || {};
+            if (!d.key || d.first) return;
+            toast('小萤换上了「' + d.title + '」');
+        });
         bindToggle('pref-trail', 'trail', function (onNow) { setTrailVisible(onNow); });
         setTrailVisible(prefs.trail);
         bindMascot();

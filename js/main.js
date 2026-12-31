@@ -343,17 +343,17 @@ function renderWeather(city, data) {
         $('#wea-forecast').html(cells.join(''));
     }
 
-    /* 通知 v6 氛围层：天气种类 / 昼夜 / 温度 */
+    /* 通知 v6 氛围层：天气种类 / 昼夜 / 温度（同时缓存一份，避免脚本晚到时错过事件） */
     try {
-        document.dispatchEvent(new CustomEvent('site:weather', {
-            detail: {
-                code: cur.weather_code,
-                isDay: cur.is_day !== 0,
-                temp: cur.temperature_2m,
-                city: city,
-                text: WMO_WEATHER[cur.weather_code] || ''
-            }
-        }));
+        var weatherDetail = {
+            code: cur.weather_code,
+            isDay: cur.is_day !== 0,
+            temp: cur.temperature_2m,
+            city: city,
+            text: WMO_WEATHER[cur.weather_code] || ''
+        };
+        window.__lastWeather = weatherDetail;
+        document.dispatchEvent(new CustomEvent('site:weather', { detail: weatherDetail }));
     } catch (e) {}
 }
 

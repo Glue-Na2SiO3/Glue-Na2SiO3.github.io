@@ -758,8 +758,8 @@
     }
 
     /* ---------------- 天气事件 -> 页面氛围 ---------------- */
-    document.addEventListener('site:weather', function (e) {
-        var d = e.detail || {};
+    function applyWeatherDetail(d) {
+        d = d || {};
         var kind = weatherKind(d.code);
         root.setAttribute('data-weather', kind);
         var card = document.getElementById('upWeather');
@@ -779,7 +779,8 @@
             };
             if (map[kind] && Math.random() < 0.85) mascotSay(map[kind], 4600);
         }
-    });
+    }
+    document.addEventListener('site:weather', function (e) { applyWeatherDetail(e.detail); });
 
     /* ---------------- 快捷入口点击波纹 ---------------- */
     function bindLinkPop() {
@@ -1071,6 +1072,7 @@
                 paintBack();
             }
         } catch (e) {}
+        if (window.__lastWeather) applyWeatherDetail(window.__lastWeather);
         applyAtmosphere();
         window.setInterval(function () { if (!document.hidden) applyAtmosphere(); }, 60000);
         bindQuoteTools();

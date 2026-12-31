@@ -18,8 +18,11 @@
     <meta property="og:title" content="秋萤野马 · 21 世纪小站">
     <meta property="og:description" content="收录常用入口、前端百宝箱与实时状态的小站">
     <meta property="og:url" content="https://glue-na2sio3.github.io/">
-    <meta property="og:image" content="https://glue-na2sio3.github.io/img/icon/logo.png">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://glue-na2sio3.github.io/img/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://glue-na2sio3.github.io/img/og-cover.png">
     <title>秋萤野马</title>
 
     <!-- 预连接：加速 CDN 与接口首包 -->
@@ -31,6 +34,7 @@
     <link rel="dns-prefetch" href="https://t.alcy.cc">
     <link rel="dns-prefetch" href="https://api.injahow.cn">
     <link rel="preload" as="font" type="font/woff2" href="./css/font/MiSans-Regular.subset.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="./css/font/MaShanZheng-subset.woff2" crossorigin>
     <link rel="preload" as="image" href="./img/background2.webp">
     <link rel="preload" as="font" type="font/woff2" href="./css/fontawesome/webfonts/fa-solid-900.woff2" crossorigin>
 
@@ -48,6 +52,7 @@
     <link rel="stylesheet" href="./css/animation.css">
     <link rel="stylesheet" href="./css/fx.css">
     <link rel="stylesheet" href="./css/v4.css">
+    <link rel="stylesheet" href="./css/v6.css">
     <link rel="icon" href="./favicon.ico">
     <link rel="apple-touch-icon" href="./img/icon/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.json">
@@ -66,7 +71,9 @@
             </div>
             <div class="loading-word">
                 <p class="loading-title" id="loading-title">秋萤野马</p>
-                <span id="loading-text">正在点亮小站…</span>
+                <div class="loading-bar" aria-hidden="true"><i id="loading-bar-fill"></i></div>
+                <span id="loading-text">正在点亮小站…</span> <span class="loading-percent" id="loading-percent">0%</span>
+                <p class="loading-verse" id="loading-verse">山有木兮木有枝，心悦君兮君不知</p>
             </div>
         </div>
     </div>
@@ -77,6 +84,8 @@
             <img id="bg" src="./img/background2.webp" alt="" aria-hidden="true" decoding="async" onerror="this.classList.add('error')">
             <div class="cover"></div>
             <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="atmo-tint" aria-hidden="true"></div>
+            <canvas id="fx-weather" aria-hidden="true"></canvas>
             <canvas id="fx-canvas" aria-hidden="true"></canvas>
         </div>
         <!-- 鼠标指针 -->
@@ -103,6 +112,7 @@
                                         <span>在线 · 西安</span>
                                         <span class="status-sep">/</span>
                                         <span id="greeting">你好</span>
+                                        <span id="shichen-text"></span>
                                     </div>
                                 </div>
                             </div>
@@ -155,10 +165,24 @@
                                             <span class="quote-tab" data-quote="poetry">诗词</span>
                                             <span class="quote-tab" data-quote="daily">格言</span>
                                             <span class="hint">点击切换</span>
+                                            <span class="quote-tools" role="group" aria-label="格言工具">
+                                                <button type="button" class="quote-tool on" data-tool="tw" aria-label="打字机效果" aria-pressed="true" title="打字机效果"><i class="fa-solid fa-keyboard"></i></button>
+                                                <button type="button" class="quote-tool" data-tool="fav" aria-label="收藏这句" aria-pressed="false" title="收藏这句"><i class="fa-regular fa-star"></i></button>
+                                                <button type="button" class="quote-tool" data-tool="flip" aria-label="翻面看出处" aria-pressed="false" title="翻面看出处"><i class="fa-solid fa-rotate"></i></button>
+                                            </span>
                                         </div>
                                         <div class="hitokoto-all">
                                             <div class="hitokoto-text"><span id="hitokoto_text">每一个人都应该明确自己的方向和位置</span></div>
                                             <div class="hitokoto-from">-「&nbsp;<span id="from_text">無名</span>&nbsp;」</div>
+                                        </div>
+                                        <div class="quote-back" aria-hidden="true">
+                                            <div class="qb-head"><i class="fa-solid fa-book-open"></i><span>出处 · <b id="qb-mode">一言</b></span><button type="button" class="qb-close" id="qb-close" aria-label="返回格言"><i class="fa-solid fa-xmark"></i></button></div>
+                                            <div class="qb-main">
+                                                <div class="qb-from" id="qb-from">無名</div>
+                                                <span class="qb-tag" id="qb-tag">一言</span>
+                                                <p class="qb-note" id="qb-note">来自「一言」开放接口，由网友投稿的短句。</p>
+                                            </div>
+                                            <div class="qb-foot"><span>点右上角星标，可以把它收进收藏夹</span></div>
                                         </div>
                                     </div>
                                     <!-- 音乐 -->
@@ -173,6 +197,8 @@
                                                 <div id="play" role="button" tabindex="0" aria-label="播放或暂停"><i class="fa-solid fa-play"></i></div>
                                                 <i class="fa-solid fa-forward-step" id="next" role="button" tabindex="0" aria-label="下一首"></i>
                                             </div>
+                                            <div class="music-vis" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                                            <div class="music-lyric" id="music-lyric" aria-live="off"></div>
                                             <div class="music-menu">
                                                 <span class="disc" id="music-disc" aria-hidden="true"></span>
                                                 <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -181,13 +207,19 @@
                                                     <div id="volume-ico"><i class="fa-solid fa-volume-low"></i></div>
                                                     <input type="range" min="0" max="1" step="0.01" id="volume" aria-label="音量">
                                                 </div>
+                                                <button type="button" id="music-list-toggle" aria-label="播放列表" title="播放列表"><i class="fa-solid fa-list-ul"></i></button>
                                             </div>
+                                        </div>
+                                        <div class="music-list-panel" id="music-list-panel" aria-hidden="true">
+                                            <div class="mlp-head"><i class="fa-solid fa-list-ul"></i><span>播放列表</span><button type="button" id="music-list-close" aria-label="关闭列表"><i class="fa-solid fa-xmark"></i></button></div>
+                                            <div class="mlp-list" id="music-list"></div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col times">
                                     <!-- 时间与天气 -->
                                     <div class="time cards" id="upWeather" title="点击刷新天气">
+                                        <div class="wea-fx" aria-hidden="true"></div>
                                         <div class="card-label">
                                             <i class="fa-regular fa-clock"></i><span>此刻</span>
                                             <span class="hint">点击刷新</span>
@@ -204,6 +236,8 @@
                                             <span id="win_text"></span>
                                             <span id="win_speed"></span>
                                         </div>
+                                        <div class="wea-extra" id="wea-extra"></div>
+                                        <div class="wea-forecast" id="wea-forecast"></div>
                                     </div>
                                 </div>
                             </div>
@@ -252,6 +286,17 @@
                 <!-- 更多抽屉 -->
                 <div class="more" id="more">
                     <div class="close fixed-top" id="close"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <div class="more-search" id="more-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="more-q" type="search" placeholder="搜索抽屉里的工具、接口、收藏…" autocomplete="off" aria-label="搜索更多功能">
+                        <button type="button" id="more-q-clear" aria-label="清空搜索"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="line compact">
+                        <i class="fa-solid fa-angle-left"></i>
+                        <span class="line-text">我的收藏</span>
+                        <i class="fa-solid fa-angle-right"></i>
+                    </div>
+                    <div class="fav-quotes" id="fav-quotes"></div>
                     <div class="line compact">
                         <i class="fa-solid fa-angle-left"></i>
                         <span class="line-text">时间胶囊</span>
@@ -296,6 +341,12 @@
                         <span class="gh-more-txt"><strong>GitHub 项目展厅</strong><small>6 个开源作品 · 源码与详情一页看完</small></span>
                         <i class="fa-solid fa-arrow-right gh-more-arrow" aria-hidden="true"></i>
                     </a>
+                    <a class="gh-more-link about-more-link" href="./about.html">
+                        <span class="about-more-ico" aria-hidden="true"><i class="fa-solid fa-user-large"></i></span>
+                        <span class="gh-more-txt"><strong>关于我</strong><small>成长时间线 · 技能 · 代表作 · 联系方式</small></span>
+                        <i class="fa-solid fa-arrow-right gh-more-arrow" aria-hidden="true"></i>
+                    </a>
+                    <div class="more-empty" id="more-empty">没找到匹配的内容，换个词试试～</div>
 
                     <div class="line compact">
                         <i class="fa-solid fa-angle-left"></i>
@@ -353,7 +404,7 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;5.1</span>
+                                <span class="version">&nbsp;v&nbsp;6.0</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
@@ -368,7 +419,7 @@
                                                     <div class="form-radio"><input type="radio" class="set-wallpaper" style="display: none;" id="radio1" value="1" name="wallpaper-type"><label for="radio1">默认壁纸</label></div>
                                                     <div class="form-radio"><input type="radio" class="set-wallpaper" style="display: none;" id="radio2" value="2" name="wallpaper-type"><label for="radio2" id="wallpaper_text1">必应美图</label></div>
                                                     <div class="form-radio"><input type="radio" class="set-wallpaper" style="display: none;" id="radio3" value="3" name="wallpaper-type"><label for="radio3" id="wallpaper_text2">随机风景</label></div>
-                                                    <div class="form-radio"><input type="radio" class="set-wallpaper" style="display: none;" id="radio4" value="4" name="wallpaper-type"><label for="radio4" id="wallpaper_text3">随机壁纸</label></div>
+                                                    <div class="form-radio"><input type="radio" class="set-wallpaper" style="display: none;" id="radio4" value="4" name="wallpaper-type"><label for="radio4" id="wallpaper_text3">风景 + 动漫混排</label></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -381,6 +432,15 @@
                                     <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 随 24 小时时辰与实时天气换装的沉浸氛围层</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 书法标题、暗夜紫主题、加载页进度条与诗句</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 格言卡支持打字机、翻转看出处与本地收藏</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 天气卡新增体感湿度、三日预报与天气动画</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 更多抽屉支持站内搜索与我的收藏分组</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 音乐面板新增歌词、律动频谱、歌单与迷你悬浮球</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 光标磁吸圆环与拖尾光点、看板娘「小萤」登场</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 新增关于我页面、404 抓萤火虫小游戏与分享封面</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 手机端支持左右滑动切换页面</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.1 新增 GitHub 项目展厅：6 个作品卡片 + 详情弹层 + 可分享链接</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.1 首页新增「我的 GitHub 项目」入口、快捷磁贴与抽屉直达</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v5.0 接口自检新增延迟可视化进度条与 7 项汇总状态</span>
@@ -420,12 +480,34 @@
                                     </h2>
                                     <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree">
                                         <div class="accordion-body">
+                                            <div class="theme-preview" aria-hidden="true">
+                                                <div class="tp-card">
+                                                    <span class="tp-dot"></span>
+                                                    <div class="tp-lines"><i></i><i></i></div>
+                                                    <span class="tp-btn">预览</span>
+                                                </div>
+                                            </div>
                                             <div class="theme-picker" id="theme-picker" role="group" aria-label="主题配色">
                                                 <button type="button" class="theme-chip" data-theme-opt=""><span class="sw sw-gold"></span>暖金</button>
                                                 <button type="button" class="theme-chip" data-theme-opt="ice"><span class="sw sw-ice"></span>冰蓝</button>
                                                 <button type="button" class="theme-chip" data-theme-opt="sakura"><span class="sw sw-sakura"></span>樱粉</button>
+                                                <button type="button" class="theme-chip" data-theme-opt="night"><span class="sw sw-night"></span>暗夜紫</button>
                                             </div>
-                                            <p class="theme-tip">也可以连点头像 5 次、时钟 3 次，或输入 firefly / yinghuo 发现隐藏彩蛋。</p>
+                                            <p class="theme-tip">鼠标悬停色块可实时预览。也可以连点头像 5 次、时钟 3 次，或输入 firefly / yinghuo 发现隐藏彩蛋。</p>
+                                            <div class="pref-list" role="group" aria-label="体验偏好">
+                                                <div class="pref-row">
+                                                    <span class="pref-txt"><b>音效反馈</b><small>点击时一声很轻的提示音，默认关闭</small></span>
+                                                    <button type="button" class="pref-toggle" id="pref-sound" role="switch" aria-checked="false" aria-label="音效反馈"></button>
+                                                </div>
+                                                <div class="pref-row">
+                                                    <span class="pref-txt"><b>看板娘小萤</b><small>右下角陪你聊天的小家伙</small></span>
+                                                    <button type="button" class="pref-toggle" id="pref-mascot" role="switch" aria-checked="true" aria-label="看板娘"></button>
+                                                </div>
+                                                <div class="pref-row">
+                                                    <span class="pref-txt"><b>光标拖尾光点</b><small>跟着鼠标走的一串小光点</small></span>
+                                                    <button type="button" class="pref-toggle" id="pref-trail" role="switch" aria-checked="true" aria-label="光标拖尾光点"></button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -445,9 +527,12 @@
                 <span id="power-text">秋萤野马 · 由 <a href="https://github.com/Glue-Na2SiO3" target="_blank" rel="noopener">Glue-Na2SiO3</a> 维护</span>
                 <span class="foot-sep">&nbsp;·&nbsp;</span>
                 <a class="foot-projects" href="./projects.html"><i class="fa-brands fa-github"></i> GitHub 项目</a>
+                <span class="foot-sep">&nbsp;·&nbsp;</span>
+                <a class="foot-about" href="./about.html"><i class="fa-solid fa-user-large"></i> 关于我</a>
                 <span id="beian"></span>
             </div>
             <div id="lrc"></div>
+            <div class="site-sig" aria-hidden="true">愿每一次打开，都有一点点光</div>
         </footer>
     </section>
 
@@ -472,6 +557,19 @@
         </div>
     </div>
 
+    <!-- 看板娘「小萤」 -->
+    <div class="mascot" id="mascot">
+        <div class="m-bubble" id="mascot-bubble" role="status" aria-live="polite">晚上好呀，我是小萤～</div>
+        <div class="m-figure-wrap" id="mascot-figure" role="button" tabindex="0" aria-label="和小萤互动"></div>
+        <button type="button" class="m-hide" id="mascot-hide" aria-label="收起看板娘" title="收起看板娘"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- 迷你音乐悬浮球 -->
+    <div class="music-ball" id="music-ball">
+        <button class="mb-main" id="music-ball-main" type="button" aria-label="打开音乐面板" title="打开音乐面板"><i class="fa-solid fa-compact-disc"></i></button>
+        <button class="mb-play" id="music-ball-play" type="button" aria-label="播放或暂停" title="播放或暂停"><i class="fa-solid fa-play"></i></button>
+    </div>
+
     <canvas id="fx-spark" aria-hidden="true"></canvas>
 
     <noscript><div class="noscript fixed-top">请开启 JavaScript 以获得完整体验</div></noscript>
@@ -482,5 +580,7 @@
     <script defer src="./js/set.js"></script>
     <script defer src="./js/time.js"></script>
     <script defer src="./js/fx.js"></script>
+    <script defer src="./js/v6.js"></script>
+    <script defer src="./js/swipe.js"></script>
 </body>
 </html>

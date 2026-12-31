@@ -14,8 +14,11 @@
     <meta property="og:title" content="GitHub 项目展厅 · 秋萤野马">
     <meta property="og:description" content="科研 Agent、雅思口语练习站、数模作品集、网安课程存档……一页逛完 Glue-Na2SiO3 的开源作品。">
     <meta property="og:url" content="https://glue-na2sio3.github.io/projects.html">
-    <meta property="og:image" content="https://glue-na2sio3.github.io/img/icon/logo.png">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://glue-na2sio3.github.io/img/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://glue-na2sio3.github.io/img/og-cover.png">
     <title>GitHub 项目展厅 · 秋萤野马</title>
     <link rel="icon" href="./favicon.ico">
     <script type="application/ld+json">
@@ -711,6 +714,115 @@
             .pcard:hover { transform: none; }
         }
     </style>
+
+    <style id="pj-v6">
+        /* v6.0：动态封面 + 弹层视觉预览 */
+        .pcover, .modal-cover { background-size: 200% 200%; animation: pjFlow 11s ease-in-out infinite alternate; }
+        @keyframes pjFlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        .pcover .pattern, .modal-cover .pattern { animation: pjPattern 18s linear infinite; }
+        @keyframes pjPattern { to { background-position: 72px 72px; } }
+        .pcover .ring { animation: pjRing 14s ease-in-out infinite alternate; }
+        @keyframes pjRing {
+            0% { transform: scale(1) rotate(0deg); opacity: .9; }
+            100% { transform: scale(1.1) rotate(16deg); opacity: 1; }
+        }
+        .pcover::before { animation: pjSheen 7s ease-in-out infinite; }
+        @keyframes pjSheen {
+            0%, 62% { left: -60%; }
+            100% { left: 135%; }
+        }
+        .pcard:hover .pcover::before { animation: none; left: 135%; }
+        .pcard:hover .wordmark { animation: pjWord .6s var(--ease); }
+        @keyframes pjWord { from { letter-spacing: .08em; } }
+
+        .mp {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .13);
+            background: linear-gradient(160deg, rgba(24, 28, 52, .92), rgba(10, 13, 26, .96));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 16px 40px -22px rgba(0, 0, 0, .8);
+        }
+        .mp-bar {
+            display: flex; align-items: center; gap: 6px;
+            padding: 9px 12px;
+            background: rgba(255, 255, 255, .045);
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+        }
+        .mp-bar > i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+        .mp-bar > i:nth-child(1) { background: #ff6b6b; }
+        .mp-bar > i:nth-child(2) { background: #ffd479; }
+        .mp-bar > i:nth-child(3) { background: #63d29a; }
+        .mp-url {
+            flex: 1; margin-left: 8px;
+            padding: 4px 12px; border-radius: 999px;
+            background: rgba(0, 0, 0, .3);
+            font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+            font-size: .68rem; color: rgba(238, 242, 255, .62);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .mp-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .mp-hero {
+            position: relative;
+            display: flex; align-items: center; gap: 12px;
+            min-height: 86px; padding: 16px 18px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(120deg, rgba(var(--mg1, 255, 212, 121), .38), rgba(var(--mg2, 155, 215, 255), .18) 55%, rgba(10, 12, 26, .4));
+            background-size: 200% 200%;
+            animation: pjFlow 9s ease-in-out infinite alternate;
+        }
+        .mp-hero::after {
+            content: "";
+            position: absolute; inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, .25) 1px, transparent 1.4px);
+            background-size: 14px 14px;
+            opacity: .35;
+            -webkit-mask-image: linear-gradient(110deg, #000 10%, transparent 70%);
+            mask-image: linear-gradient(110deg, #000 10%, transparent 70%);
+            pointer-events: none;
+        }
+        .mp-icon {
+            position: relative; z-index: 1;
+            width: 40px; height: 40px; flex: 0 0 auto;
+            display: grid; place-items: center;
+            border-radius: 12px; font-size: 1rem;
+            background: rgba(10, 12, 24, .5); border: 1px solid rgba(255, 255, 255, .2);
+            color: #fff;
+            animation: mpBob 4.6s ease-in-out infinite;
+        }
+        @keyframes mpBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        .mp-titles { position: relative; z-index: 1; min-width: 0; }
+        .mp-titles b { display: block; font-size: .94rem; font-weight: 700; color: #fff; line-height: 1.35; }
+        .mp-titles small { display: block; margin-top: 3px; font-size: .72rem; color: rgba(238, 242, 255, .72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mp-word {
+            position: absolute; right: 12px; bottom: -8px;
+            font-family: "Pacifico", "Brush Script MT", cursive;
+            font-size: 2.9rem; line-height: 1;
+            color: rgba(255, 255, 255, .14);
+            pointer-events: none;
+        }
+        .mp-lines { display: grid; gap: 7px; padding: 2px 4px 0; }
+        .mp-lines i { display: block; height: 7px; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05)); }
+        .mp-lines i:nth-child(1) { width: 88%; }
+        .mp-lines i:nth-child(2) { width: 72%; }
+        .mp-lines i:nth-child(3) { width: 46%; background: linear-gradient(90deg, rgba(var(--mg1, 255, 212, 121), .5), rgba(var(--mg2, 155, 215, 255), .2)); }
+        .mp-shine {
+            position: absolute; top: 0; left: -50%;
+            width: 34%; height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .14), transparent);
+            transform: skewX(-18deg);
+            animation: mpShine 5.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes mpShine { 0%, 55% { left: -50%; } 100% { left: 140%; } }
+        @media (prefers-reduced-motion: reduce) {
+            .pcover, .modal-cover, .pcover .pattern, .modal-cover .pattern, .pcover .ring, .pcover::before, .mp-hero, .mp-icon, .mp-shine { animation: none !important; }
+        }
+    </style>
 </head>
 <body id="top">
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -727,6 +839,7 @@
             <a href="./index.html" aria-label="小站首页" title="小站首页"><i class="fa-solid fa-house"></i><span>小站首页</span></a>
             <a href="#projects" class="is-active" aria-label="开源项目" title="开源项目"><i class="fa-solid fa-layer-group"></i><span>开源项目</span></a>
             <a href="#drafts" aria-label="待开垦" title="待开垦"><i class="fa-solid fa-seedling"></i><span>待开垦</span></a>
+            <a href="./about.html" aria-label="关于我" title="关于我"><i class="fa-solid fa-user-large"></i><span>关于我</span></a>
             <a class="topnav-gh" href="https://github.com/Glue-Na2SiO3" target="_blank" rel="noopener" aria-label="GitHub 主页" title="GitHub 主页"><i class="fa-brands fa-github"></i><span>GitHub 主页</span></a>
         </nav>
     </header>
@@ -933,6 +1046,7 @@
             <a href="./index.html"><i class="fa-solid fa-house"></i> 小站首页</a>
             <a href="./baibaoxiang/index.html"><i class="fa-solid fa-gift"></i> 百宝箱</a>
             <a href="./photos.html"><i class="fa-regular fa-images"></i> 时光相册</a>
+            <a href="./about.html"><i class="fa-solid fa-user-large"></i> 关于我</a>
             <a href="https://github.com/Glue-Na2SiO3" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub 主页</a>
         </div>
         <p>© 2026 <a href="https://github.com/Glue-Na2SiO3" target="_blank" rel="noopener">Glue-Na2SiO3</a> · 秋萤野马 · 项目资料整理于 2026-12-28</p>
@@ -965,6 +1079,19 @@
                     <h4 class="modal-h">项目亮点</h4>
                     <ul class="modal-points" id="pj-modal-points"></ul>
                     <div class="modal-tags" id="pj-modal-tags"></div>
+                    <h4 class="modal-h">视觉预览</h4>
+                    <div class="mp" id="pj-preview" aria-hidden="true">
+                        <div class="mp-bar"><i></i><i></i><i></i><span class="mp-url" id="mp-url"></span></div>
+                        <div class="mp-body">
+                            <div class="mp-hero">
+                                <span class="mp-icon" id="mp-icon"></span>
+                                <div class="mp-titles"><b id="mp-title"></b><small id="mp-tagline"></small></div>
+                                <span class="mp-word" id="mp-word"></span>
+                            </div>
+                            <div class="mp-lines"><i></i><i></i><i></i></div>
+                        </div>
+                        <span class="mp-shine"></span>
+                    </div>
                     <div class="modal-actions">
                         <a class="btn primary" id="pj-modal-repo" href="https://github.com/Glue-Na2SiO3" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> 在 GitHub 打开</a>
                         <a class="btn ghost" id="pj-modal-demo" target="_blank" rel="noopener" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i> 在线体验</a>
@@ -1263,6 +1390,11 @@
             $('#pj-modal-tags').innerHTML = p.tags.map(function (t) {
                 return '<span>' + esc(t) + '</span>';
             }).join('');
+            $('#mp-url').textContent = 'github.com/Glue-Na2SiO3/' + p.repo;
+            $('#mp-icon').innerHTML = '<i class="' + esc(p.icon) + '"></i>';
+            $('#mp-title').textContent = p.title;
+            $('#mp-tagline').textContent = p.tagline;
+            $('#mp-word').textContent = p.wordmark || '';
             var repo = $('#pj-modal-repo');
             repo.href = 'https://github.com/Glue-Na2SiO3/' + p.repo;
             var demo = $('#pj-modal-demo');
@@ -1455,5 +1587,6 @@
         document.documentElement.classList.add('pj-ready');
     })();
     </script>
+    <script defer src="./js/swipe.js"></script>
 </body>
 </html>

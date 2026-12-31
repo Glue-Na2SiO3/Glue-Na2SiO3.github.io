@@ -14,13 +14,19 @@
     </url>
     <url>
         <loc>https://glue-na2sio3.github.io/baibaoxiang/index.html</loc>
-        <lastmod>2026-12-27</lastmod>
+        <lastmod>2026-12-28</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://glue-na2sio3.github.io/about.html</loc>
+        <lastmod>2026-12-28</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://glue-na2sio3.github.io/photos.html</loc>
-        <lastmod>2026-12-27</lastmod>
+        <lastmod>2026-12-28</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>

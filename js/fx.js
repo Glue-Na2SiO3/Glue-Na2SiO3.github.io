@@ -29,7 +29,8 @@
     var THEMES = [
         { id: '', name: '暖金' },
         { id: 'ice', name: '冰蓝' },
-        { id: 'sakura', name: '樱粉' }
+        { id: 'sakura', name: '樱粉' },
+        { id: 'night', name: '暗夜紫' }
     ];
     function applyTheme(id) {
         if (id) document.documentElement.setAttribute('data-theme', id);
@@ -45,6 +46,7 @@
             chip.classList.toggle('active', (chip.getAttribute('data-theme-opt') || '') === (id || ''));
         });
     }
+    window.__applyTheme = applyTheme;
     try {
         var savedTheme = localStorage.getItem('site-theme');
         if (savedTheme) applyTheme(savedTheme);

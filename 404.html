@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0d1020">
     <meta name="robots" content="noindex">
-    <title>404 · 走丢了 · 秋萤野马</title>
+    <title>404 · 抓萤火虫回家 · 秋萤野马</title>
     <style>
         * { box-sizing: border-box; }
         html, body { height: 100%; }
@@ -21,7 +21,6 @@
         .orb {
             position: fixed;
             border-radius: 50%;
-            filter: blur(0);
             pointer-events: none;
             animation: drift 18s ease-in-out infinite alternate;
         }
@@ -32,11 +31,12 @@
             0% { transform: translate3d(0, 0, 0) scale(1); }
             100% { transform: translate3d(4vw, 5vh, 0) scale(1.12); }
         }
+        #fireflies { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
         .card {
             position: relative;
             z-index: 1;
             width: min(92vw, 620px);
-            padding: 44px 36px 36px;
+            padding: 42px 36px 34px;
             text-align: center;
             border-radius: 26px;
             background: linear-gradient(158deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 42%, rgba(11, 14, 27, .55));
@@ -60,7 +60,20 @@
         }
         @keyframes shine { to { background-position: 220% center; } }
         h1 { margin: 14px 0 8px; font-size: 1.16rem; font-weight: 600; letter-spacing: .06em; }
-        p { margin: 0 auto 26px; max-width: 380px; color: #a7aec7; font-size: .86rem; line-height: 1.9; }
+        p { margin: 0 auto 20px; max-width: 400px; color: #a7aec7; font-size: .86rem; line-height: 1.9; }
+        .game {
+            display: inline-flex; align-items: center; gap: 10px;
+            margin-bottom: 22px; padding: 7px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .13);
+            font-size: .8rem; color: #c8cfe6;
+            transition: border-color .3s, box-shadow .3s;
+        }
+        .game.done { border-color: rgba(255, 212, 121, .6); box-shadow: 0 0 26px -6px rgba(255, 212, 121, .5); color: #ffe6b0; }
+        .game .cnt { display: inline-flex; gap: 5px; }
+        .game .cnt i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: background .3s, box-shadow .3s, transform .3s; }
+        .game .cnt i.on { background: #ffd479; box-shadow: 0 0 10px rgba(255, 212, 121, .9); transform: scale(1.15); }
         .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
         a.btn {
             display: inline-flex;
@@ -82,29 +95,173 @@
             box-shadow: none;
         }
         a.btn:hover { transform: translateY(-2px); }
+        a.btn.glow { animation: homeGlow 1.1s ease-in-out infinite alternate; }
+        @keyframes homeGlow {
+            from { box-shadow: 0 12px 30px -10px rgba(255, 212, 121, .7); }
+            to { box-shadow: 0 12px 44px 2px rgba(255, 212, 121, .95), 0 0 0 6px rgba(255, 212, 121, .16); }
+        }
         a.btn:focus-visible { outline: 2px solid #ffd479; outline-offset: 3px; }
         .stars { position: fixed; inset: 0; pointer-events: none; opacity: .55;
             background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #cfe4ff, transparent), radial-gradient(1.2px 1.2px at 45% 75%, #ffe7b8, transparent), radial-gradient(1px 1px at 82% 68%, #fff, transparent), radial-gradient(1.4px 1.4px at 12% 82%, #ffd8ec, transparent);
             animation: twinkle 5s ease-in-out infinite alternate;
         }
         @keyframes twinkle { from { opacity: .3; } to { opacity: .75; } }
+        .win-toast {
+            position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 20px);
+            z-index: 3; padding: 11px 22px; border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 212, 121, .96), rgba(255, 184, 107, .96));
+            color: #1b1724; font-size: .85rem; font-weight: 600;
+            opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s;
+            box-shadow: 0 14px 34px -12px rgba(255, 212, 121, .9);
+        }
+        .win-toast.show { opacity: 1; transform: translate(-50%, 0); }
         @media (prefers-reduced-motion: reduce) {
-            .orb, .code, .stars { animation: none; }
+            .orb, .code, .stars, a.btn.glow { animation: none; }
         }
     </style>
 </head>
 <body>
     <span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>
     <div class="stars" aria-hidden="true"></div>
+    <canvas id="fireflies" aria-hidden="true"></canvas>
     <main class="card">
         <div class="code" aria-hidden="true">404</div>
         <h1>这一页像萤火一样不见了</h1>
-        <p>你访问的地址不存在，或者已经被搬到了别处。可以回到首页，或去百宝箱里继续逛逛。</p>
+        <p>你访问的地址不存在，或者已经被搬到了别处。点亮 <b>5</b> 只萤火虫，它们会带你回家；也可以直接点下面的按钮。</p>
+        <div class="game" id="game" role="status" aria-live="polite">
+            <span aria-hidden="true" style="color:#ffd479">✦</span>
+            <span id="game-text">点点看，抓萤火虫（0 / 5）</span>
+            <span class="cnt" id="game-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
         <div class="actions">
-            <a class="btn" href="/">返回首页</a>
+            <a class="btn" id="home-btn" href="/">返回首页</a>
             <a class="btn ghost" href="/projects.html">我的 GitHub 项目</a>
             <a class="btn ghost" href="/baibaoxiang/index.html">打开百宝箱</a>
         </div>
     </main>
+    <div class="win-toast" id="win-toast" role="status" aria-live="polite">萤火虫亮起来了，正带你回家…</div>
+    <script>
+    (function () {
+        var cv = document.getElementById('fireflies');
+        if (!cv || !cv.getContext) return;
+        var ctx = cv.getContext('2d');
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+        var flies = [], bits = [], caught = 0, GOAL = 5, won = false;
+        var gameEl = document.getElementById('game'), gameText = document.getElementById('game-text');
+        var dots = [].slice.call(document.querySelectorAll('#game-dots i'));
+        var toast = document.getElementById('win-toast'), homeBtn = document.getElementById('home-btn');
+        var sprite = (function () {
+            var c = document.createElement('canvas'); c.width = c.height = 64;
+            var x = c.getContext('2d');
+            var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+            g.addColorStop(0, 'rgba(255, 246, 196, .98)');
+            g.addColorStop(.25, 'rgba(255, 216, 120, .8)');
+            g.addColorStop(.55, 'rgba(255, 190, 90, .24)');
+            g.addColorStop(1, 'rgba(255, 180, 80, 0)');
+            x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+            return c;
+        })();
+
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function spawn() {
+            return {
+                x: rand(60, W - 60), y: rand(70, H - 70),
+                a: rand(0, 6.28), s: rand(.5, 1.1), ph: rand(0, 6.28),
+                sp: rand(1.2, 2.2), r: rand(3.2, 5.2), born: performance.now()
+            };
+        }
+        function resize() {
+            W = cv.width = Math.floor(innerWidth * DPR);
+            H = cv.height = Math.floor(innerHeight * DPR);
+            cv.style.width = innerWidth + 'px';
+            cv.style.height = innerHeight + 'px';
+        }
+        function make() {
+            flies = [];
+            for (var i = 0; i < 7; i++) flies.push(spawn());
+        }
+        function burst(x, y) {
+            for (var i = 0; i < 16; i++) {
+                var a = rand(0, 6.28), sp = rand(1, 4.6);
+                bits.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, r: rand(2, 4.5) });
+            }
+        }
+        function paintGame() {
+            gameText.textContent = won ? '萤火虫全亮啦，正在带你回家…' : (caught ? '再抓 ' + (GOAL - caught) + ' 只就回家（' + caught + ' / ' + GOAL + '）' : '点点看，抓萤火虫（0 / ' + GOAL + '）');
+            dots.forEach(function (d, i) { d.classList.toggle('on', i < caught); });
+            gameEl.classList.toggle('done', won);
+        }
+        function catchAt(px, py) {
+            if (won) return;
+            var hit = -1;
+            for (var i = 0; i < flies.length; i++) {
+                var f = flies[i];
+                var d = Math.hypot(f.x / DPR - px, f.y / DPR - py);
+                if (d < 42) { hit = i; break; }
+            }
+            if (hit < 0) return;
+            var f = flies[hit];
+            burst(f.x, f.y);
+            flies.splice(hit, 1);
+            caught++;
+            paintGame();
+            if (caught >= GOAL) {
+                won = true;
+                toast.classList.add('show');
+                homeBtn.classList.add('glow');
+                if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+                setTimeout(function () { location.href = '/'; }, 1900);
+            } else {
+                setTimeout(function () { if (!won) flies.push(spawn()); }, 420);
+            }
+        }
+
+        var last = performance.now();
+        function frame(now) {
+            var dt = Math.min(.05, (now - last) / 1000); last = now;
+            ctx.clearRect(0, 0, W, H);
+            /* 萤火虫 */
+            for (var i = 0; i < flies.length; i++) {
+                var f = flies[i];
+                f.a += (Math.random() - .5) * 2.6 * dt;
+                f.x += Math.cos(f.a) * f.s * 42 * dt * DPR;
+                f.y += Math.sin(f.a) * f.s * 42 * dt * DPR - 6 * dt * DPR;
+                if (f.x < 30) f.x = W - 30; else if (f.x > W - 30) f.x = 30;
+                if (f.y < 30) f.y = H - 30; else if (f.y > H - 30) f.y = 30;
+                var blink = .35 + .65 * (.5 + .5 * Math.sin(now / 520 * f.sp + f.ph));
+                var grow = Math.min(1, (now - f.born) / 600);
+                var size = f.r * 9 * DPR * grow;
+                ctx.globalAlpha = blink;
+                ctx.drawImage(sprite, f.x - size, f.y - size, size * 2, size * 2);
+            }
+            /* 捕捉火花 */
+            for (var j = bits.length - 1; j >= 0; j--) {
+                var b = bits[j];
+                b.x += b.vx * DPR; b.y += b.vy * DPR; b.vy += .05 * DPR; b.life -= dt * 1.5;
+                if (b.life <= 0) { bits.splice(j, 1); continue; }
+                ctx.globalAlpha = Math.max(0, b.life);
+                ctx.fillStyle = '#ffd479';
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r * DPR * b.life, 0, 6.28); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(frame);
+        }
+
+        cv.addEventListener('pointerdown', function (e) {
+            catchAt(e.clientX, e.clientY);
+        });
+        resize(); make(); paintGame();
+        if (reduce) {
+            /* 减少动态：只画静态光点，仍可点击捕捉 */
+            ctx.globalAlpha = .8;
+            flies.forEach(function (f) { ctx.drawImage(sprite, f.x - f.r * 9 * DPR, f.y - f.r * 9 * DPR, f.r * 18 * DPR, f.r * 18 * DPR); });
+            cv.addEventListener('pointerdown', function (e) { catchAt(e.clientX, e.clientY); });
+        } else {
+            requestAnimationFrame(frame);
+        }
+        window.addEventListener('resize', function () { resize(); if (reduce) { ctx.clearRect(0, 0, W, H); flies.forEach(function (f) { ctx.drawImage(sprite, f.x - f.r * 9 * DPR, f.y - f.r * 9 * DPR, f.r * 18 * DPR, f.r * 18 * DPR); }); } else if (!flies.length) make(); });
+    })();
+    </script>
 </body>
 </html>

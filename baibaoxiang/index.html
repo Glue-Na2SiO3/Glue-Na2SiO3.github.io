@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e1c">
+<meta name="description" content="秋萤野马 · 百宝箱：81 个前端小玩意，生日祝福、表白爱心、烟花粒子、圣诞树与精选特效，全部本地化部署，点开即玩。">
 <title>百宝箱 · 秋萤野马</title>
+<link rel="canonical" href="https://glue-na2sio3.github.io/baibaoxiang/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="秋萤野马">
+<meta property="og:title" content="百宝箱 · 秋萤野马">
+<meta property="og:description" content="81 个前端小玩意，点开即玩。">
+<meta property="og:url" content="https://glue-na2sio3.github.io/baibaoxiang/index.html">
+<meta property="og:image" content="https://glue-na2sio3.github.io/img/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://glue-na2sio3.github.io/img/og-cover.png">
 <link rel="icon" href="../favicon.ico">
-<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+<link rel="stylesheet" href="../css/fontawesome/all.min.css">
 <style>
 :root{--glass:rgba(18,20,32,.46);--line:rgba(255,255,255,.14);--txt:#f4f6ff;--muted:rgba(244,246,255,.62);--accent:#ffd479;--accent2:#9bd7ff}
 *{box-sizing:border-box}
@@ -45,7 +56,24 @@ h1 em{font-style:normal;color:var(--accent)}
 .open:hover{gap:12px}
 .empty{text-align:center;color:var(--muted);padding:60px 0;display:none}
 footer{margin-top:44px;text-align:center;color:rgba(244,246,255,.4);font-size:.82rem}
-@media(max-width:600px){header{padding-top:32px}.wrap{padding:0 16px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.tile{padding:14px;min-height:158px}}
+.search input{padding-right:42px}
+.search input::-webkit-search-cancel-button{display:none}
+.qclear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:.78rem;transition:.22s}
+.qclear:hover{background:rgba(255,255,255,.2);color:var(--txt)}
+.qclear[hidden]{display:none}
+.chip b{font-weight:600;opacity:.72;margin-left:5px;font-size:.78em}
+.tile{animation:tileIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes tileIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tile:hover .tag{background:rgba(255,212,121,.16);color:var(--accent);border-color:rgba(255,212,121,.3)}
+.tile .open i{transition:transform .25s}
+.tile .open:hover i{transform:translate(2px,-2px)}
+.empty button{margin-top:14px;padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font-size:.85rem;cursor:pointer;font-family:inherit;transition:.25s}
+.empty button:hover{background:rgba(255,255,255,.14)}
+.keyhint{color:var(--muted);font-size:.8rem;display:inline-flex;align-items:center;gap:6px;margin-left:10px}
+.keyhint kbd{padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-family:ui-monospace,Consolas,monospace;font-size:.74rem}
+.empty[style*="block"]{display:block}
+@media(max-width:600px){header{padding-top:32px}.wrap{padding:0 16px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.tile{padding:14px;min-height:158px}.keyhint{display:none}.search{max-width:none}}
+@media (prefers-reduced-motion: reduce){.tile{animation:none!important}}
 </style>
 </head>
 <body>
@@ -61,12 +89,14 @@ footer{margin-top:44px;text-align:center;color:rgba(244,246,255,.4);font-size:.8
   <div class="head-links">
     <a class="back" href="../index.html"><i class="fa-solid fa-house"></i> 返回主页</a>
     <a class="back" href="../projects.html"><i class="fa-brands fa-github"></i> GitHub 项目</a>
+    <a class="back" href="../about.html"><i class="fa-solid fa-user-large"></i> 关于我</a>
   </div>
 </header>
 <div class="toolbar">
   <div class="toolrow">
-    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" type="search" placeholder="搜索项目名称、分类或文件名…" autocomplete="off"></div>
+    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" type="search" placeholder="搜索项目名称、分类或文件名…" autocomplete="off" aria-label="搜索百宝箱项目"><button type="button" class="qclear" id="qclear" aria-label="清空搜索" hidden><i class="fa-solid fa-xmark"></i></button></div>
     <span class="count" id="count">共 81 个项目</span>
+    <span class="keyhint"><kbd>/</kbd> 快速搜索 <kbd>Esc</kbd> 清空</span>
   </div>
   <div class="chips"><button class="chip active" data-filter="全部">全部</button><button class="chip" data-filter="精选项目">精选项目</button><button class="chip" data-filter="生日祝福">生日祝福</button><button class="chip" data-filter="表白爱心">表白爱心</button><button class="chip" data-filter="烟花粒子">烟花粒子</button><button class="chip" data-filter="圣诞节日">圣诞节日</button><button class="chip" data-filter="其他特效">其他特效</button></div>
 </div>
@@ -153,19 +183,50 @@ footer{margin-top:44px;text-align:center;color:rgba(244,246,255,.4);font-size:.8
 <article class="tile" data-cat="精选项目" data-text="小魏 · wonderful 小魏小魏/wonderful.html"><div class="tile-top"><span class="tag">精选项目</span><span class="star">精选</span></div><h3>小魏 · Wonderful</h3><p class="path" title="小魏小魏">小魏小魏</p><a class="open" href="./projects/%E5%B0%8F%E9%AD%8F%E5%B0%8F%E9%AD%8F/wonderful.html" target="_blank" rel="noopener">打开页面 <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
 <article class="tile" data-cat="精选项目" data-text="表白信 · 爱心粒子 表白/index.html"><div class="tile-top"><span class="tag">精选项目</span><span class="star">精选</span></div><h3>表白信 · 爱心粒子</h3><p class="path" title="表白">表白</p><a class="open" href="./projects/%E8%A1%A8%E7%99%BD/index.html" target="_blank" rel="noopener">打开页面 <i class="fa-solid fa-arrow-up-right-from-square"></i></a></article>
 </div>
-<div class="empty" id="empty"><i class="fa-regular fa-folder-open"></i> 没有找到匹配的项目</div>
-<footer>Made with ♥ by 秋萤野马 · 所有项目均来自本地 code 目录整理归档</footer>
+<div class="empty" id="empty"><i class="fa-regular fa-folder-open"></i> 没有找到匹配的项目<br><button type="button" id="reset-filter">清空筛选，看看全部</button></div>
+<footer>Made with ♥ by 秋萤野马 · 所有项目均来自本地 code 目录整理归档 · <a href="../about.html" style="color:rgba(255,212,121,.8)">关于我</a></footer>
 </div>
 <script>
-const chips=[...document.querySelectorAll('.chip')],tiles=[...document.querySelectorAll('.tile')],q=document.getElementById('q'),cnt=document.getElementById('count'),empty=document.getElementById('empty');
-let active='全部';
-function apply(){
-  const kw=q.value.trim().toLowerCase();let n=0;
-  tiles.forEach(t=>{const ok=(active==='全部'||t.dataset.cat===active)&&(!kw||t.dataset.text.includes(kw));t.style.display=ok?'flex':'none';if(ok)n++;});
-  cnt.textContent=`显示 ${n} / 81 个项目`;empty.style.display=n?'none':'block';
-}
-chips.forEach(c=>c.addEventListener('click',()=>{chips.forEach(x=>x.classList.remove('active'));c.classList.add('active');active=c.dataset.filter;apply();}));
-q.addEventListener('input',apply);
+(function(){
+  var chips=[].slice.call(document.querySelectorAll('.chip')),tiles=[].slice.call(document.querySelectorAll('.tile'));
+  var q=document.getElementById('q'),cnt=document.getElementById('count'),empty=document.getElementById('empty');
+  var qclear=document.getElementById('qclear'),reset=document.getElementById('reset-filter');
+  var total=tiles.length,active='全部';
+  /* 每个分类标上数量 */
+  chips.forEach(function(c){
+    var f=c.dataset.filter;c.dataset.label=c.textContent;
+    if(f!=='全部'){var n=tiles.filter(function(t){return t.dataset.cat===f;}).length;c.innerHTML=c.dataset.label+'<b>'+n+'</b>';}
+    else c.innerHTML=c.dataset.label+'<b>'+total+'</b>';
+  });
+  function apply(){
+    var kw=q.value.trim().toLowerCase(),n=0;
+    tiles.forEach(function(t){
+      var ok=(active==='全部'||t.dataset.cat===active)&&(!kw||t.dataset.text.toLowerCase().indexOf(kw)>=0);
+      t.style.display=ok?'flex':'none';
+      if(ok)n++;
+    });
+    cnt.textContent='显示 '+n+' / '+total+' 个项目';
+    empty.style.display=n?'none':'block';
+    qclear.hidden=!q.value;
+  }
+  var t0=0;
+  function applyLater(){clearTimeout(t0);t0=setTimeout(apply,80);}
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    chips.forEach(function(x){x.classList.remove('active');});c.classList.add('active');active=c.dataset.filter;apply();
+  });});
+  q.addEventListener('input',applyLater);
+  qclear.addEventListener('click',function(){q.value='';apply();q.focus();});
+  reset.addEventListener('click',function(){
+    q.value='';active='全部';chips.forEach(function(x){x.classList.toggle('active',x.dataset.filter==='全部');});apply();
+  });
+  document.addEventListener('keydown',function(e){
+    var tag=(e.target&&e.target.tagName||'').toLowerCase();
+    if(e.key==='/'&&tag!=='input'&&tag!=='textarea'){e.preventDefault();q.focus();}
+    else if(e.key==='Escape'&&document.activeElement===q){q.value='';apply();}
+  });
+  apply();
+})();
 </script>
+<script defer src="../js/swipe.js"></script>
 </body>
 </html>

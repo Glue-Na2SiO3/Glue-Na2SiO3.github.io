@@ -78,11 +78,13 @@ const bg_img_preinstall = {
 };
 
 function resolveWallpaper(type) {
+    var stamp = "?t=" + Date.now();
     switch (String(type)) {
         case "1": return `./img/background${1 + ~~(Math.random() * 10)}.webp`;
-        case "2": return "https://t.alcy.cc/bd";
-        case "3": return "https://t.alcy.cc/pc";
-        case "4": return "https://t.alcy.cc/bd?t=" + Date.now();
+        case "2": return "https://t.alcy.cc/bd" + stamp;
+        case "3": return "https://t.alcy.cc/pc" + stamp;
+        /* 风景 + 动漫混排：一半概率抽到动漫壁纸 */
+        case "4": return (Math.random() < 0.5 ? "https://t.alcy.cc/moe" : "https://t.alcy.cc/pc") + stamp;
         default: return "./img/background1.webp";
     }
 }

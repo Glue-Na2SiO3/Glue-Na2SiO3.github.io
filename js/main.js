@@ -217,7 +217,7 @@ $('#hitokoto').on('click', '.quote-tab', function (e) {
 
 var times = 0;
 $('#hitokoto').on('click', function (e) {
-    if ($(e.target).closest('#open-music, .quote-tab').length) return;
+    if ($(e.target).closest('#open-music, .quote-tab, .quote-tools, .quote-back, #music-list-toggle').length) return;
     if (times === 0) {
         times = 1;
         setTimeout(() => { times = 0; }, 800);
@@ -319,10 +319,46 @@ function renderWeather(city, data) {
     $('#tem_text').text(cur.temperature_2m + '°C ');
     $('#win_text').text('风速 ');
     $('#win_speed').text(cur.wind_speed_10m + ' km/h');
+
+    /* 体感 / 湿度 / 风力的细节补充 */
+    var extra = [];
+    if (cur.apparent_temperature != null) extra.push('<span><i class="fa-solid fa-temperature-half"></i>体感 ' + Math.round(cur.apparent_temperature) + '°</span>');
+    if (cur.relative_humidity_2m != null) extra.push('<span><i class="fa-solid fa-droplet"></i>湿度 ' + cur.relative_humidity_2m + '%</span>');
+    if (cur.wind_speed_10m != null) extra.push('<span><i class="fa-solid fa-wind"></i>风 ' + Math.round(cur.wind_speed_10m) + ' km/h</span>');
+    $('#wea-extra').html(extra.join(''));
+
+    /* 未来三日预报 */
+    var daily = data && data.daily;
+    if (daily && Array.isArray(daily.time) && daily.time.length) {
+        var names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        var cells = [];
+        for (var i = 0; i < Math.min(3, daily.time.length); i++) {
+            var d = new Date(String(daily.time[i]).replace(/-/g, '/'));
+            var label = i === 0 ? '今天' : (isNaN(d.getTime()) ? '明天' : names[d.getDay()]);
+            var code = Array.isArray(daily.weather_code) ? daily.weather_code[i] : cur.weather_code;
+            var hi = Array.isArray(daily.temperature_2m_max) ? Math.round(daily.temperature_2m_max[i]) : '--';
+            var lo = Array.isArray(daily.temperature_2m_min) ? Math.round(daily.temperature_2m_min[i]) : '--';
+            cells.push('<div class="wf-day"><b>' + label + '</b><i class="fa-solid ' + weatherIcon(code) + '"></i><em>' + hi + '°<small>' + lo + '°</small></em></div>');
+        }
+        $('#wea-forecast').html(cells.join(''));
+    }
+
+    /* 通知 v6 氛围层：天气种类 / 昼夜 / 温度 */
+    try {
+        document.dispatchEvent(new CustomEvent('site:weather', {
+            detail: {
+                code: cur.weather_code,
+                isDay: cur.is_day !== 0,
+                temp: cur.temperature_2m,
+                city: city,
+                text: WMO_WEATHER[cur.weather_code] || ''
+            }
+        }));
+    } catch (e) {}
 }
 
 function fetchWeatherByCoords(city, lat, lon) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto`;
     return fetchWithTimeout(url, 8000).then(r => {
         if (!r.ok) throw new Error('天气接口返回 ' + r.status);
         return r.json();

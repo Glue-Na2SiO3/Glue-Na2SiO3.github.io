@@ -230,7 +230,7 @@ $('#hitokoto').on('click', function (e) {
     }
 });
 
-/* 音乐：按需加载 APlayer 与 music.js，避免首屏阻塞 */
+/* 音乐：按需加载电台脚本 music.js，避免首屏阻塞；曲库来自公开云端接口，站内直接播放 */
 var musicLoader = { state: 'idle', cbs: [] };
 function ensureMusic(cb) {
     if (typeof cb === 'function') musicLoader.cbs.push(cb);
@@ -240,33 +240,19 @@ function ensureMusic(cb) {
     }
     if (musicLoader.state === 'loading') return;
     musicLoader.state = 'loading';
-    if (!document.getElementById('aplayer-css')) {
-        var css = document.createElement('link');
-        css.id = 'aplayer-css';
-        css.rel = 'stylesheet';
-        css.href = 'https://cdn.bootcdn.net/ajax/libs/aplayer/1.10.1/APlayer.min.css';
-        document.head.appendChild(css);
-    }
-    var fail = function () {
+    var m = document.createElement('script');
+    m.src = './js/music.js';
+    m.onerror = function () {
         musicLoader.state = 'idle';
-        if ($('#music').is(':visible') && $('#music-name').text() === '歌单加载中…') {
-            $('#music-name').text('音乐加载失败，点击打开重试');
+        if ($('#music').is(':visible') && $('#music-name').text() === '曲库加载中…') {
+            $('#music-name').text('播放器加载失败，点击重试');
         }
     };
-    var lib = document.createElement('script');
-    lib.src = 'https://cdn.bootcdn.net/ajax/libs/aplayer/1.10.1/APlayer.min.js';
-    lib.onerror = fail;
-    lib.onload = function () {
-        var m = document.createElement('script');
-        m.src = './js/music.js';
-        m.onerror = fail;
-        m.onload = function () {
-            musicLoader.state = 'ready';
-            musicLoader.cbs.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
-        };
-        document.body.appendChild(m);
+    m.onload = function () {
+        musicLoader.state = 'ready';
+        musicLoader.cbs.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
     };
-    document.body.appendChild(lib);
+    document.body.appendChild(m);
 }
 
 /* 音乐入口：悬停即预载，点击立刻切到播放器面板 */
@@ -277,9 +263,9 @@ $('#hitokoto').on('mouseenter', function () { ensureMusic(); })
         $('#hitokoto').css('display', 'none');
         $('#music').css('display', 'flex');
         if (musicLoader.state !== 'ready') {
-            $('#music-name').text('歌单加载中…');
+            $('#music-name').text('曲库加载中…');
             ensureMusic(function () {
-                if ($('#music-name').text() === '歌单加载中…') $('#music-name').text('未播放音乐');
+                if ($('#music-name').text() === '曲库加载中…') $('#music-name').text('未播放音乐');
             });
         } else {
             ensureMusic();
@@ -577,7 +563,7 @@ const API_TARGETS = {
     weather: 'https://api.open-meteo.com/v1/forecast?latitude=34.34&longitude=108.94&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto',
     geo: 'https://ipinfo.io/json',
     wallpaper: 'https://t.alcy.cc/bd',
-    music: 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=7452421335',
+    music: 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=3778678',
     cdn: 'https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js'
 };
 
@@ -682,6 +668,7 @@ function checkImageApi(key, url, attempt) {
     img.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now() + '_' + attempt;
 }
 
+/* 音频类接口已改为云端歌单接口，统一由 checkApi 校验歌单数组 */
 function runApiChecks() {
     document.querySelectorAll('.api-item').forEach(function (item) {
         item.classList.remove('ok', 'fail');
@@ -701,7 +688,12 @@ function runApiChecks() {
         fallbackNoCors: true
     });
     checkImageApi('wallpaper', API_TARGETS.wallpaper);
-    checkApi('music', API_TARGETS.music, { json: true, validate: d => Array.isArray(d) && d.length > 0 });
+    checkApi('music', API_TARGETS.music, {
+        json: true, timeout: 12000,
+        validate: d => Array.isArray(d) && d.length > 0 && !!(d[0] && d[0].url && d[0].name),
+        fallbackUrl: 'https://api.i-meto.com/meting/api?server=netease&type=playlist&id=3778678',
+        fallbackValidate: d => Array.isArray(d) && d.length > 0 && !!(d[0] && d[0].url)
+    });
     checkApi('cdn', API_TARGETS.cdn + '?t=' + Date.now(), { noCors: true });
 }
 

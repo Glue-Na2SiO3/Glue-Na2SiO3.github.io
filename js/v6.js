@@ -614,43 +614,160 @@
 
     /* ---------------- 看板娘「小萤」 ---------------- */
     var MASCOT_SVG = [
-        '<svg viewBox="0 0 160 190" role="img" aria-label="看板娘小萤">',
+        '<svg viewBox="0 0 160 200" role="img" aria-label="看板娘小萤">',
         '<defs>',
-        '<radialGradient id="mGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe6a8" stop-opacity=".95"/><stop offset="100%" stop-color="#ffd479" stop-opacity="0"/></radialGradient>',
-        '<linearGradient id="mHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f3a6b"/><stop offset="100%" stop-color="#121934"/></linearGradient>',
-        '<linearGradient id="mDress" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe6b0"/><stop offset="100%" stop-color="#ffb86c"/></linearGradient>',
+        '<radialGradient id="mHalo" cx="50%" cy="46%" r="50%"><stop offset="0%" stop-color="#ffd9a0" stop-opacity=".3"/><stop offset="55%" stop-color="#b58cff" stop-opacity=".12"/><stop offset="100%" stop-color="#b58cff" stop-opacity="0"/></radialGradient>',
+        '<linearGradient id="mGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3d4"/><stop offset="45%" stop-color="#ffd07a"/><stop offset="100%" stop-color="#d98f3e"/></linearGradient>',
+        '<linearGradient id="mHairBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#101230"/><stop offset="52%" stop-color="#231d55"/><stop offset="100%" stop-color="#4b3596"/></linearGradient>',
+        '<linearGradient id="mHairFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c2e6c"/><stop offset="100%" stop-color="#191b45"/></linearGradient>',
+        '<linearGradient id="mHairShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity=".5"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>',
+        '<linearGradient id="mSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4e8"/><stop offset="100%" stop-color="#ffdcc5"/></linearGradient>',
+        '<linearGradient id="mBlazer" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#43469a"/><stop offset="46%" stop-color="#23265e"/><stop offset="100%" stop-color="#0f1130"/></linearGradient>',
+        '<linearGradient id="mLapel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5b60c8"/><stop offset="100%" stop-color="#1e2158"/></linearGradient>',
+        '<linearGradient id="mInner" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8ea"/><stop offset="100%" stop-color="#ecd7b6"/></linearGradient>',
+        '<linearGradient id="mSkirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#262a5e"/><stop offset="100%" stop-color="#0d0f2b"/></linearGradient>',
+        '<linearGradient id="mRibbon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c9a8ff"/><stop offset="100%" stop-color="#7a56ec"/></linearGradient>',
+        '<radialGradient id="mEye" cx="42%" cy="32%" r="76%"><stop offset="0%" stop-color="#fff3cd"/><stop offset="42%" stop-color="#ffb55e"/><stop offset="76%" stop-color="#c05a72"/><stop offset="100%" stop-color="#6f3fb0"/></radialGradient>',
+        '<linearGradient id="mLip" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ec9aa1"/><stop offset="55%" stop-color="#d3697c"/><stop offset="100%" stop-color="#ec9aa1"/></linearGradient>',
+        '<radialGradient id="mGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset="55%" stop-color="#ffc46b" stop-opacity=".34"/><stop offset="100%" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>',
+        '<radialGradient id="mFlame" cx="50%" cy="68%" r="60%"><stop offset="0%" stop-color="#fffbe8"/><stop offset="45%" stop-color="#ffe08a"/><stop offset="100%" stop-color="#ff9c46"/></radialGradient>',
         '</defs>',
-        '<ellipse class="m-shadow" cx="80" cy="174" rx="33" ry="6" fill="rgba(0,0,0,.36)"/>',
-        '<path d="M38 88 a42 44 0 0 1 84 0 v32 q-14 8 -22 2 v-16 a20 20 0 0 0 -40 0 v16 q-8 6 -22 -2z" fill="url(#mHair)"/>',
-        '<path d="M54 122 q26 -10 52 0 l9 42 q-35 10 -70 0z" fill="url(#mDress)"/>',
-        '<path d="M70 122 l10 10 l10 -10" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>',
-        '<circle cx="80" cy="80" r="24" fill="#ffe9d2"/>',
-        '<path d="M56 78 q6 -26 24 -26 t24 26 q-10 -12 -24 -10 t-24 10z" fill="url(#mHair)"/>',
-        '<g class="m-eyes">',
-        '<g class="m-pupils">',
-        '<ellipse cx="70" cy="84" rx="3.2" ry="4.4" fill="#1a2036"/>',
-        '<ellipse cx="90" cy="84" rx="3.2" ry="4.4" fill="#1a2036"/>',
-        '<circle cx="71.2" cy="82.4" r="1.1" fill="#ffffff"/>',
-        '<circle cx="91.2" cy="82.4" r="1.1" fill="#ffffff"/>',
+        /* 星环舞台 */
+        '<circle cx="80" cy="86" r="60" fill="url(#mHalo)"/>',
+        '<circle class="m-ring" cx="80" cy="88" r="56" fill="none" stroke="url(#mGold)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1.2 7.4" stroke-linecap="round"/>',
+        '<circle cx="80" cy="88" r="46" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".8"/>',
+        /* 地面投影 */
+        '<ellipse class="m-shadow" cx="80" cy="190" rx="31" ry="4.2" fill="rgba(0,0,0,.42)"/>',
+        /* 后发（夜风长直发） */
+        '<path d="M80 28 C60 28 46 43 45 66 C44 82 42 98 39 114 C36 128 32 142 27 154 C35 153 41 147 46 137 C45 149 43 160 38 170 C49 168 57 158 62 144 L98 144 C103 158 111 168 122 170 C117 160 115 149 114 137 C119 147 125 153 133 154 C128 142 124 128 121 114 C118 98 116 82 115 66 C114 43 100 28 80 28 Z" fill="url(#mHairBack)"/>',
+        '<path d="M48 92 C45 110 42 128 34 144 M112 92 C115 110 118 128 126 144" fill="none" stroke="#8a6be0" stroke-opacity=".26" stroke-width=".9" stroke-linecap="round"/>',
+        /* 冷暖轮廓光 */
+        '<path d="M115 62 C117 84 119 104 124 122 C128 136 132 148 135 152" fill="none" stroke="#ffcf8a" stroke-opacity=".42" stroke-width="1.3" stroke-linecap="round"/>',
+        '<path d="M45 62 C43 84 41 104 36 122 C32 136 28 148 25 152" fill="none" stroke="#a99cff" stroke-opacity=".34" stroke-width="1.2" stroke-linecap="round"/>',
+        /* 缎带发带（向后飘） */
+        '<g class="m-ribbon">',
+        '<path d="M103 55 C114 60 124 70 128 84 C130 92 128 100 124 106 C125 96 122 84 114 74 C109 68 104 64 100 62 Z" fill="url(#mRibbon)" opacity=".92"/>',
+        '<path d="M101 61 C111 69 115 81 113 95 C111 85 105 75 97 69 Z" fill="url(#mRibbon)" opacity=".62"/>',
         '</g>',
-        '</g>',
-        '<ellipse cx="63" cy="92" rx="4" ry="2.2" fill="#ff9fc4" opacity=".55"/>',
-        '<ellipse cx="97" cy="92" rx="4" ry="2.2" fill="#ff9fc4" opacity=".55"/>',
-        '<path d="M76 94 q4 4 8 0" fill="none" stroke="#c97a7a" stroke-width="1.6" stroke-linecap="round"/>',
-        '<g class="m-ant">',
-        '<path d="M74 55 q-6 -13 1 -19" fill="none" stroke="#3a4675" stroke-width="2" stroke-linecap="round"/>',
-        '<circle cx="76" cy="34" r="3.2" fill="#ffd479"/>',
-        '<path d="M86 55 q6 -13 -1 -19" fill="none" stroke="#3a4675" stroke-width="2" stroke-linecap="round"/>',
-        '<circle cx="84" cy="34" r="3.2" fill="#ffd479"/>',
-        '</g>',
+        /* 墨色百褶短裙 */
+        '<path d="M62 148 C68 152 92 152 98 148 L106 181 C106 185 102 187 96 187 L64 187 C58 187 54 185 54 181 Z" fill="url(#mSkirt)"/>',
+        '<path d="M70 151 L67 186 M75 152 L74 187 M85 152 L86 187 M90 151 L93 186" fill="none" stroke="#8a7be0" stroke-opacity=".25" stroke-width=".9"/>',
+        '<path d="M55 181.4 Q80 186.6 105 181.4" fill="none" stroke="url(#mGold)" stroke-width="1.2" stroke-opacity=".85" stroke-linecap="round"/>',
+        /* 颈 */
+        '<path d="M74.4 101 h11.2 v14 q-5.6 4 -11.2 0 Z" fill="#f6cdb2"/>',
+        '<path d="M74.4 103.4 q5.6 4.6 11.2 0 v3.6 q-5.6 3.8 -11.2 0 Z" fill="#e2ab92" opacity=".5"/>',
+        /* 象牙色真丝衬衫 */
+        '<path d="M80 110 C72 111 66 116 64 124 L59 149 C67 152.4 93 152.4 101 149 L96 124 C94 116 88 111 80 110 Z" fill="url(#mInner)"/>',
+        '<path d="M75 118 C73 128 72 139 72.4 149 L78 150.4 C77.6 138 78 126 79.4 113 Z" fill="#d9bb92" opacity=".35"/>',
+        '<path d="M73.4 109.4 Q80 112.6 86.6 109.4 L87 114.2 Q80 117.4 73 114.2 Z" fill="#fffdf8" stroke="#e3cba6" stroke-width=".6"/>',
+        '<path d="M80 112.6 v4.4" fill="none" stroke="#e3cba6" stroke-width=".7"/>',
+        /* 墨色定制马甲 */
+        '<path d="M75 112 C68 112.6 61 117 56.6 124 L58.6 149 C63 151.4 68 152.4 73.4 152.8 C73 140 73.2 126 75 112 Z" fill="url(#mBlazer)"/>',
+        '<path d="M85 112 C92 112.6 99 117 103.4 124 L101.4 149 C97 151.4 92 152.4 86.6 152.8 C87 140 86.8 126 85 112 Z" fill="url(#mBlazer)"/>',
+        '<path d="M60 128 C63 122 68 117 75 114 C69 120 65 132 64 146 C63 142 61 135 60 128 Z" fill="#fff" opacity=".07"/>',
+        '<path d="M57 123.4 C61 117.4 67.6 113.4 74.6 112.4 M102.8 123.4 C98.8 117.4 92.2 113.4 85.2 112.4" fill="none" stroke="#c9c4ff" stroke-opacity=".42" stroke-width="1" stroke-linecap="round"/>',
+        '<path d="M75.2 112.6 C73.2 126 73 140 73.6 152.4 M84.8 112.6 C86.8 126 87 140 86.4 152.4" fill="none" stroke="url(#mGold)" stroke-width=".9" stroke-linecap="round" opacity=".95"/>',
+        '<path d="M59 148.6 C66 152 94 152 101 148.6" fill="none" stroke="url(#mGold)" stroke-width="1" stroke-opacity=".8" stroke-linecap="round"/>',
+        '<circle cx="80" cy="126" r="1.7" fill="url(#mGold)"/>',
+        '<circle cx="80" cy="134.6" r="1.7" fill="url(#mGold)"/>',
+        '<circle cx="80" cy="143.2" r="1.7" fill="url(#mGold)"/>',
+        '<circle cx="79.5" cy="125.5" r=".55" fill="#fff8e2"/>',
+        '<circle cx="79.5" cy="134.1" r=".55" fill="#fff8e2"/>',
+        '<circle cx="79.5" cy="142.7" r=".55" fill="#fff8e2"/>',
+        /* 衣袖 */
+        '<path d="M57 119 C50 125 45.4 142 44.4 158 C48 163.4 55.6 163.4 59.6 158.6 C59.6 146 60 131 63.6 123 Z" fill="url(#mInner)"/>',
+        '<path d="M57 119 C50 125 45.4 142 44.4 158 C46.4 160 48.6 160.8 50.6 160.6 C50.6 146 54 130 61 120 Z" fill="#e3c39a" opacity=".45"/>',
+        '<path d="M44.4 156.4 Q51 161.6 59.8 157.2" fill="none" stroke="url(#mGold)" stroke-width="1.2" stroke-linecap="round"/>',
+        '<path d="M103 119 C110 125 114.6 140 115.6 154 C112 160 104.4 161 100.4 156.2 C100.4 144 100 131 96.4 123 Z" fill="url(#mInner)"/>',
+        '<path d="M103 119 C110 125 114.6 140 115.6 154 C113.6 157 111 158.4 108.6 158.4 C109 144 106 130 99.4 120 Z" fill="#e3c39a" opacity=".38"/>',
+        '<path d="M115.6 152.4 Q109 158 100.2 155.2" fill="none" stroke="url(#mGold)" stroke-width="1.2" stroke-linecap="round"/>',
+        /* 手 */
+        '<ellipse cx="51.4" cy="161" rx="4.4" ry="3.7" fill="url(#mSkin)"/>',
+        '<ellipse cx="107" cy="157.6" rx="4.4" ry="3.7" fill="url(#mSkin)"/>',
+        /* 琉璃灯笼 */
         '<g class="m-lantern">',
-        '<path d="M112 118 q9 6 5 14" fill="none" stroke="#8a6a3a" stroke-width="1.4" stroke-linecap="round"/>',
-        '<circle cx="116" cy="136" r="12" fill="url(#mGlow)"/>',
-        '<circle cx="116" cy="136" r="4.6" fill="#ffe6a8"/>',
+        '<circle cx="128" cy="154" r="17" fill="url(#mGlow)"/>',
+        '<path d="M108 158 C115 157 121 154 125 148" fill="none" stroke="url(#mGold)" stroke-width="1" stroke-linecap="round"/>',
+        '<rect x="125.6" y="142.8" width="3.4" height="2.8" rx="1" fill="url(#mGold)"/>',
+        '<circle cx="128" cy="153.4" r="8.8" fill="rgba(255,236,190,.22)" stroke="url(#mGold)" stroke-width="1.1"/>',
+        '<path d="M128 147.4 C132 152 134 154.6 134 157 a6 6 0 0 1 -12 0 C122 154.6 124 152 128 147.4 Z" fill="url(#mFlame)"/>',
+        '<circle cx="128" cy="157.8" r="2.2" fill="#fff8e2"/>',
+        '<path d="M121.4 149.4 q2 -3.8 6 -4.4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>',
         '</g>',
+        /* 耳与耳坠 */
+        '<path d="M102 79.6 q4.4 .4 4 5 q-.4 4.2 -4.2 3.6 Z" fill="#f9d4ba"/>',
+        '<circle cx="104.6" cy="91.6" r="2.4" fill="none" stroke="url(#mGold)" stroke-width="1"/>',
+        '<path d="M104.6 95.4 l.6 1.5 1.5 .6 -1.5 .6 -.6 1.5 -.6 -1.5 -1.5 -.6 1.5 -.6 Z" fill="url(#mGold)"/>',
+        /* 脸 */
+        '<path d="M80 45 C66 45 58 57 58 73 C58 85 62 96 69 103 C72.6 106.4 76.8 108.4 80 108.4 C83.2 108.4 87.4 106.4 91 103 C98 96 102 85 102 73 C102 57 94 45 80 45 Z" fill="url(#mSkin)"/>',
+        '<path d="M69 102.6 C72.6 106.4 76.8 108.4 80 108.4 C83.2 108.4 87.4 106.4 91 102.6 C86.4 105.2 73.6 105.2 69 102.6 Z" fill="#e9b49c" opacity=".5"/>',
+        '<path d="M98 74 C99.4 86 96.4 95.6 91 102 C95.4 99 100 90 100.6 80 Z" fill="#ffcf8a" opacity=".22"/>',
+        '<path d="M60.4 76 C59.6 86 62.4 95.4 67.6 101 C63.6 98 60 90 60 81 Z" fill="#b9a8ff" opacity=".14"/>',
+        /* 脸部冷暖轮廓光 */
+        '<path d="M99.4 69 C101 80 98.8 92 93 99.8" fill="none" stroke="#ffd9a6" stroke-opacity=".42" stroke-width="1.1" stroke-linecap="round"/>',
+        '<path d="M60.6 70 C59.2 81 61.2 92 66.4 99.4" fill="none" stroke="#beb2ff" stroke-opacity=".26" stroke-width="1" stroke-linecap="round"/>',
+        '<ellipse cx="64" cy="90.4" rx="3.8" ry="1.8" fill="#ff9fb8" opacity=".26"/>',
+        '<ellipse cx="96" cy="90.4" rx="3.8" ry="1.8" fill="#ff9fb8" opacity=".26"/>',
+        /* 眉眼 */
+        '<path d="M62.4 71.8 Q67.4 70.2 72.4 71.6" fill="none" stroke="#2b2858" stroke-width="1.05" stroke-linecap="round" opacity=".85"/>',
+        '<path d="M87.6 71.6 Q92.6 70.2 97.6 71.8" fill="none" stroke="#2b2858" stroke-width="1.05" stroke-linecap="round" opacity=".85"/>',
+        '<g class="m-eyes">',
+        '<path d="M62.8 78.4 Q67.6 75.4 73.6 78" fill="none" stroke="#b98f8f" stroke-width=".7" stroke-linecap="round" opacity=".55"/>',
+        '<path d="M86.4 78 Q92.4 75.4 97.2 78.4" fill="none" stroke="#b98f8f" stroke-width=".7" stroke-linecap="round" opacity=".55"/>',
+        '<path d="M61.6 81.4 C63.8 77.2 72 76.8 75 81 C72.8 84.6 64.8 85.2 61.6 81.4 Z" fill="#fffbf6"/>',
+        '<path d="M84.4 81 C87.4 76.8 95.6 77.2 97.8 81.4 C94.6 85.2 86.6 84.6 84.4 81 Z" fill="#fffbf6"/>',
+        '<g class="m-pupils">',
+        '<circle cx="68.2" cy="81" r="3.6" fill="url(#mEye)"/>',
+        '<circle cx="91.2" cy="81" r="3.6" fill="url(#mEye)"/>',
+        '<ellipse cx="68.2" cy="81.2" rx="1.35" ry="1.85" fill="#16122e"/>',
+        '<ellipse cx="91.2" cy="81.2" rx="1.35" ry="1.85" fill="#16122e"/>',
+        '<circle cx="69.3" cy="79.6" r="1.2" fill="#fff"/>',
+        '<circle cx="92.3" cy="79.6" r="1.2" fill="#fff"/>',
+        '<circle cx="67" cy="82.6" r=".55" fill="#fff" opacity=".85"/>',
+        '<circle cx="90" cy="82.6" r=".55" fill="#fff" opacity=".85"/>',
+        '</g>',
+        '<path d="M60.8 81.8 C63.2 76.2 72.4 75.8 75.6 80.4 L74.5 81.3 C71.6 78 64 78.2 62.2 82.6 Z" fill="#141230"/>',
+        '<path d="M61.2 82 L58.6 79.2 L62 79.8 Z" fill="#141230"/>',
+        '<path d="M98.6 81.8 C96.2 76.2 87 75.8 83.8 80.4 L84.9 81.3 C87.8 78 95.4 78.2 97.2 82.6 Z" fill="#141230"/>',
+        '<path d="M98.2 82 L100.8 79.2 L97.4 79.8 Z" fill="#141230"/>',
+        '<path d="M64.6 84.4 q3.4 1.1 6.8 .2" fill="none" stroke="#c98f8f" stroke-width=".7" opacity=".55"/>',
+        '<path d="M88.6 84.6 q3.4 .9 6.8 -.2" fill="none" stroke="#c98f8f" stroke-width=".7" opacity=".55"/>',
+        '</g>',
+        /* 鼻与唇 */
+        '<path d="M80.4 88.2 l-.8 2 1 .4" fill="none" stroke="#e0a58d" stroke-width=".9" stroke-linecap="round" opacity=".85"/>',
+        '<path d="M76.4 95.4 Q80 93.7 83.6 95.4 Q82.3 98.4 80 98.8 Q77.7 98.4 76.4 95.4 Z" fill="url(#mLip)"/>',
+        '<path d="M78.8 96.6 q1.2 .5 2.4 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7" stroke-linecap="round"/>',
+        /* 前发：空气刘海与发冠 */
+        '<path d="M80 29 C62 29 49 42 47 62 C46 70 46 78 47 86 C48 72 52 60 60 52 C66 46 73 43 80 43 C87 43 94 46 100 52 C108 60 112 72 113 86 C114 78 114 70 113 62 C111 42 98 29 80 29 Z" fill="url(#mHairFront)"/>',
+        '<path d="M60 46 C56 54 54 64 54 73 C56.4 65 60 57 65 51 Z" fill="url(#mHairFront)"/>',
+        '<path d="M67 44 C64 54 63 64 64 73 C66 64 69 55 73 48 Z" fill="#1d1f4f"/>',
+        '<path d="M74.4 43 C72.6 52 72.6 62 74.6 71 C76.4 62 78.4 53 81 46 Z" fill="url(#mHairFront)"/>',
+        '<path d="M84 44 C87 53 90 62 92.6 72 C91 62 89.6 53 88 46 Z" fill="url(#mHairFront)"/>',
+        '<path d="M92 46 C97 55 102 65 105.4 78 C102 67 97 56 90 48 Z" fill="#1d1f4f"/>',
+        '<path d="M100 51 C106 60 110.6 72 113 86 C111 72 107 60 102 53 Z" fill="url(#mHairFront)"/>',
+        /* 鬓发垂肩 */
+        '<path d="M49 72 C46 90 46 108 49 124 C51 133 54 139 57 143 C56 128 57 110 59 96 C59 88 57 79 54 72 Z" fill="url(#mHairFront)"/>',
+        '<path d="M111 72 C114 90 114 108 111 124 C109 133 106 139 103 143 C104 128 103 110 101 96 C101 88 103 79 106 72 Z" fill="url(#mHairFront)"/>',
+        '<path d="M50.4 110 C51 122 53 133 55.6 141 M109.6 110 C109 122 107 133 104.4 141" fill="none" stroke="#8a6be0" stroke-opacity=".42" stroke-width="1.4" stroke-linecap="round"/>',
+        /* 发丝高光 */
+        '<path d="M55 48 C67 38 93 38 105 48" fill="none" stroke="url(#mHairShine)" stroke-width="2.2" stroke-linecap="round"/>',
+        '<path d="M82 43 C91 47 98 54 102 65 M72 44 C65 48 59 55 55 66" fill="none" stroke="#8a7fe0" stroke-opacity=".38" stroke-width=".9" stroke-linecap="round"/>',
+        '<path d="M51 60 C49 74 49 90 51 104 M109 60 C111 74 111 90 109 104" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="1.1" stroke-linecap="round"/>',
+        /* 发饰：双金簪与垂珠 */
+        '<path d="M94 48 L105 54.6 M96.6 43.8 L107.6 50.4" fill="none" stroke="url(#mGold)" stroke-width="1.6" stroke-linecap="round"/>',
+        '<path d="M107.8 49.6 L108.8 52 L111.2 53 L108.8 54 L107.8 56.4 L106.8 54 L104.4 53 L106.8 52 Z" fill="url(#mGold)"/>',
+        '<path d="M102.4 57.6 q1.6 4 -.4 8" fill="none" stroke="url(#mGold)" stroke-width=".8" stroke-linecap="round"/>',
+        '<circle cx="102" cy="66.6" r="1.3" fill="url(#mGold)"/>',
+        /* 星屑 */
+        '<path class="m-spark s1" d="M26 52 l1.3 3.3 3.3 1.3 -3.3 1.3 -1.3 3.3 -1.3 -3.3 -3.3 -1.3 3.3 -1.3 Z" fill="#ffe6a8"/>',
+        '<path class="m-spark s2" d="M145 66 l1.1 2.8 2.8 1.1 -2.8 1.1 -1.1 2.8 -1.1 -2.8 -2.8 -1.1 2.8 -1.1 Z" fill="#fff3d0"/>',
+        '<path class="m-spark s3" d="M31 120 l1 2.5 2.5 1 -2.5 1 -1 2.5 -1 -2.5 -2.5 -1 2.5 -1 Z" fill="#ffd479"/>',
+        '<circle class="m-firefly f1" cx="22" cy="94" r="1.6" fill="#ffe6a8"/>',
+        '<circle class="m-firefly f2" cx="142" cy="118" r="1.3" fill="#fff3d0"/>',
+        /* 哼歌音符 */
         '<g class="m-notes" aria-hidden="true">',
-        '<text x="108" y="56" font-size="15" fill="#ffd479">♪</text>',
-        '<text x="124" y="42" font-size="11" fill="#ffe6a8">♫</text>',
+        '<text x="108" y="34" font-size="15" fill="#ffd479">♪</text>',
+        '<text x="128" y="26" font-size="11" fill="#ffe6a8">♫</text>',
         '</g>',
         '</svg>'
     ].join('');
@@ -666,6 +783,12 @@
         theme: ['这个颜色我喜欢', '换新衣服啦～']
     };
     function mascotSay(text, ms) {
+        if (!text) return;
+        /* 已换成 Live2D 看板娘时，把台词交给它的气泡提示 */
+        if (document.body.classList.contains('live2d-on') && window.SiteLive2D && window.SiteLive2D.say) {
+            window.SiteLive2D.say(text, ms || 4200);
+            return;
+        }
         if (!mascotEl || !bubbleEl) return;
         bubbleEl.textContent = text;
         mascotEl.classList.add('talking');
@@ -677,6 +800,9 @@
         mascotSay(list[(Math.random() * list.length) | 0], ms);
     }
     function setMascotVisible(onNow) {
+        if (window.SiteLive2D && typeof window.SiteLive2D.setVisible === 'function') {
+            window.SiteLive2D.setVisible(!!onNow);
+        }
         if (!mascotEl) return;
         mascotEl.classList.toggle('hidden', !onNow);
         if (onNow) {
@@ -824,6 +950,20 @@
         window.setTimeout(function () { requestAnimationFrame(step); }, 200);
     }
 
+    var LIB_COPY = { sub: '云端电台 · 热歌 / 飙升 / 新歌 / 原创四张歌单 · 点开即播，不跳外站' };
+
+    /* 九宫格「音乐」磁贴：打开站内电台面板 */
+    function bindMusicTile() {
+        var link = document.getElementById('link-url-3');
+        if (!link) return;
+        on(link, 'click', function (e) {
+            if ((link.getAttribute('href') || '').charAt(0) !== '#') return;
+            e.preventDefault();
+            var om = document.getElementById('open-music');
+            if (om) om.click();
+        });
+    }
+
     /* ---------------- 快捷指令面板（Ctrl / ⌘ + K 或 /） ---------------- */
     function bindCmdk() {
         var box = document.getElementById('cmdk');
@@ -887,6 +1027,14 @@
             seen[href] = 1;
             var nameEl = a.querySelector('.link-name');
             var name = nameEl ? nameEl.textContent.trim() : '入口';
+            /* 「音乐」磁贴指向站内电台：直接打开播放器，不跳转外站 */
+            if (href.charAt(0) === '#') {
+                add('入口', name + ' · 云端电台', LIB_COPY.sub, icoOf(a), 'link 入口 快捷 音乐 电台 播放器 听歌 ' + name, function () {
+                    var om = document.getElementById('open-music');
+                    if (om) om.click();
+                });
+                return;
+            }
             var ext = /^https?:/i.test(href);
             add('入口', name, ext ? '外部网站 · 新窗口访问' : '站内页面', icoOf(a), 'link 入口 快捷 ' + name, ext ? openTab(a.href) : go(href));
         });
@@ -923,7 +1071,7 @@
                 if (om2) om2.click();
             }
         });
-        add('动作', '打开音乐播放器', '歌单、歌词与律动频谱', 'fa-solid fa-compact-disc', 'music 音乐 播放器 歌单 播放', function () {
+        add('动作', '打开音乐播放器', LIB_COPY.sub, 'fa-solid fa-compact-disc', 'music 音乐 播放器 电台 歌单 播放 听歌', function () {
             var om = document.getElementById('open-music');
             if (om) om.click();
         });
@@ -1088,6 +1236,7 @@
         bindLinkPop();
         heroStats();
         bindCmdk();
+        bindMusicTile();
         $all('.theme-chip').forEach(function (chip) {
             chip.addEventListener('click', function () {
                 if (!prefs.mascot) return;

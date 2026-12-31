@@ -974,9 +974,9 @@ body.fx-trail .cursor-dot { opacity: .8; }
 .mascot {
     position: fixed;
     right: 16px;
-    bottom: 54px;
+    bottom: 50px;
     z-index: 880;
-    width: 136px;
+    width: 150px;
     user-select: none;
     -webkit-user-select: none;
     pointer-events: none;
@@ -1012,8 +1012,29 @@ body.fx-trail .cursor-dot { opacity: .8; }
     50% { transform: rotate(180deg) translateY(-16px) scale(1.08); }
     100% { transform: rotate(360deg) scale(1); }
 }
-.mascot .m-eyes { transform-origin: 80px 82px; animation: v6MBlink 4.6s infinite; }
+.mascot .m-eyes { transform-origin: 80px 81px; animation: v6MBlink 5.2s infinite; }
 .mascot .m-pupils { transition: transform .16s ease-out; }
+.mascot .m-ring { transform-origin: 80px 88px; animation: v6MRing 30s linear infinite; }
+@keyframes v6MRing { to { transform: rotate(360deg); } }
+.mascot .m-ribbon { transform-origin: 104px 56px; animation: v6MRibbon 3.8s ease-in-out infinite alternate; }
+@keyframes v6MRibbon {
+    from { transform: rotate(-2.4deg); }
+    to { transform: rotate(2.6deg); }
+}
+.mascot .m-spark { transform-box: fill-box; transform-origin: center; animation: v6MSpark 2.8s ease-in-out infinite; }
+.mascot .m-spark.s2 { animation-delay: -1s; }
+.mascot .m-spark.s3 { animation-delay: -1.9s; }
+@keyframes v6MSpark {
+    0%, 100% { opacity: .25; transform: scale(.6) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.05) rotate(45deg); }
+}
+.mascot .m-firefly { animation: v6MFirefly 5.5s ease-in-out infinite; }
+.mascot .m-firefly.f2 { animation-delay: -2.4s; animation-duration: 6.6s; }
+@keyframes v6MFirefly {
+    0%, 100% { opacity: .2; transform: translate(0, 0); }
+    35% { opacity: .95; transform: translate(4px, -7px); }
+    70% { opacity: .45; transform: translate(-3px, -12px); }
+}
 .mascot .m-notes { opacity: 0; transition: opacity .4s ease; }
 .mascot .m-notes text { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .mascot.singing .m-notes { opacity: 1; }
@@ -1032,17 +1053,12 @@ body.fx-trail .cursor-dot { opacity: .8; }
     0%, 90%, 100% { transform: scaleY(1); }
     93%, 96% { transform: scaleY(.08); }
 }
-.mascot .m-lantern { transform-origin: 118px 116px; animation: v6MLantern 2.8s ease-in-out infinite; }
+.mascot .m-lantern { transform-origin: 128px 148px; animation: v6MLantern 3s ease-in-out infinite; }
 @keyframes v6MLantern {
     0%, 100% { opacity: .82; filter: drop-shadow(0 0 3px rgba(255, 214, 130, .6)); }
     50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(255, 214, 130, .95)); }
 }
-.mascot .m-ant { animation: v6MAnt 2.2s ease-in-out infinite alternate; transform-origin: 80px 40px; }
-@keyframes v6MAnt {
-    from { transform: rotate(-3deg); }
-    to { transform: rotate(3deg); }
-}
-.mascot .m-shadow { animation: v6MShadow 4.2s ease-in-out infinite; transform-origin: 80px 168px; }
+.mascot .m-shadow { animation: v6MShadow 4.2s ease-in-out infinite; transform-origin: 80px 188px; }
 @keyframes v6MShadow {
     0%, 100% { transform: scaleX(1); opacity: .34; }
     50% { transform: scaleX(.86); opacity: .22; }
@@ -1107,7 +1123,7 @@ body.fx-trail .cursor-dot { opacity: .8; }
 .mascot:hover .m-hide, .mascot.talking .m-hide { opacity: 1; transform: none; }
 .m-hide:hover { background: rgba(255, 90, 110, .35); color: #fff; }
 @media (max-width: 992px) {
-    .mascot { width: 100px; right: 6px; bottom: 74px; }
+    .mascot { width: 112px; right: 6px; bottom: 72px; }
     .m-bubble { font-size: .7rem; max-width: 170px; padding: 8px 10px; }
     .m-hide { opacity: 1; transform: none; }
 }
@@ -1373,6 +1389,223 @@ body.cmdk-open { overflow: hidden; }
     .cmdk-brand { display: none; }
 }
 
+/* ---------------- 站内电台：自建播放器 ---------------- */
+.music-button { width: 100%; }
+.music-time {
+    margin-left: auto;
+    font-family: "UnidreamLED", "MiSans", monospace;
+    font-size: .72rem;
+    letter-spacing: .05em;
+    color: var(--muted);
+    white-space: nowrap;
+}
+.music-progress {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    cursor: pointer;
+    touch-action: none;
+    transition: height .2s ease;
+}
+.music-progress::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+}
+.music-progress:hover { height: 6px; }
+.music-progress:focus-visible { outline: 2px solid rgba(var(--accent-rgb), .85); outline-offset: 5px; }
+.music-progress i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), .55);
+    transition: width .15s linear;
+}
+.music-progress b {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .28), 0 0 12px rgba(var(--accent-rgb), .85);
+    opacity: .9;
+    transform: scale(.65);
+    transition: transform .2s ease, left .15s linear;
+    pointer-events: none;
+}
+.music-progress:hover b, .music-progress:active b { transform: scale(1); }
+.music-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.music-channels .mch {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 4px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .05);
+    color: var(--muted, rgba(244, 246, 255, .62));
+    font-size: .64rem;
+    letter-spacing: .04em;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.music-channels .mch:hover {
+    color: #fff;
+    border-color: rgba(var(--accent-rgb), .55);
+    transform: translateY(-1px);
+}
+.music-channels .mch.active {
+    color: #1c1507;
+    font-weight: 600;
+    background: linear-gradient(140deg, #ffe4a6, #ffc46b);
+    border-color: transparent;
+    box-shadow: 0 4px 14px -6px rgba(255, 196, 107, .8);
+}
+.mlp-empty {
+    padding: 14px 8px;
+    text-align: center;
+    font-size: .72rem;
+    color: var(--muted, rgba(244, 246, 255, .62));
+}
+.mlp-foot {
+    margin-top: 6px;
+    padding: 8px 2px 0;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    font-size: .62rem;
+    letter-spacing: .02em;
+    text-align: center;
+    color: rgba(244, 246, 255, .42);
+}
+
+/* 设置弹窗右侧：完整曲库 */
+#aplayer { width: 100%; }
+.lib-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-height: 430px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+.lib-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px 6px;
+    font-size: .92rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #fff;
+}
+.lib-title i { color: var(--accent); filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), .6)); }
+.lib-title small {
+    margin-left: auto;
+    font-weight: 400;
+    font-size: .66rem;
+    letter-spacing: .04em;
+    color: var(--muted);
+}
+.lib-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .05);
+    color: #fff;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .22s, border-color .22s, transform .22s;
+}
+.lib-item:hover {
+    background: rgba(var(--accent-rgb), .14);
+    border-color: rgba(var(--accent-rgb), .45);
+    transform: translateX(2px);
+}
+.lib-item.active {
+    background: linear-gradient(100deg, rgba(var(--accent-rgb), .22), rgba(var(--accent2-rgb), .08));
+    border-color: rgba(var(--accent-rgb), .55);
+}
+.lib-cover {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+.lib-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4; }
+.lib-txt b { font-size: .82rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-txt small { font-size: .66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-play {
+    margin-left: auto;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: .62rem;
+    color: var(--accent);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .12);
+}
+.lib-item.active .lib-play {
+    color: #1c1507;
+    background: linear-gradient(140deg, #ffe4a6, #ffc46b);
+    border-color: transparent;
+}
+.lib-foot {
+    padding: 8px 4px 2px;
+    font-size: .64rem;
+    line-height: 1.6;
+    text-align: center;
+    color: rgba(244, 246, 255, .45);
+}
+@media (max-width: 720px) {
+    .lib-list { max-height: 46vh; }
+}
+
+/* ---------------- Live2D 看板娘（开源项目 oh-my-live2d） ---------------- */
+body.live2d-on .mascot { display: none !important; }
+#oml2d-stage {
+    right: 4px !important;
+    bottom: 44px !important;
+    z-index: 870 !important;
+}
+#oml2d-statusBar {
+    right: 12px !important;
+    bottom: 50px !important;
+    z-index: 871 !important;
+}
+@media (max-width: 720px) {
+    #oml2d-stage {
+        right: 0 !important;
+        bottom: 66px !important;
+    }
+    #oml2d-statusBar {
+        right: 6px !important;
+        bottom: 68px !important;
+    }
+}
+
 /* ---------------- 结构修正 ---------------- */
 .music { position: relative; overflow: hidden; }
 .hitokoto .quote-back { position: absolute; z-index: 8; }
@@ -1381,7 +1614,7 @@ body.cmdk-open { overflow: hidden; }
 
 /* ---------------- 减少动态偏好 ---------------- */
 @media (prefers-reduced-motion: reduce) {
-    .mascot .m-figure-wrap, .mascot .m-eyes, .mascot .m-lantern, .mascot .m-ant, .mascot .m-shadow { animation: none !important; }
+    .mascot .m-figure-wrap, .mascot .m-eyes, .mascot .m-lantern, .mascot .m-shadow, .mascot .m-ring, .mascot .m-ribbon, .mascot .m-spark, .mascot .m-firefly { animation: none !important; }
     .music-vis i, .music.playing .music-vis i { animation: none !important; transform: scaleY(.5); }
     .music-ball .mb-main::before { animation: none; display: none; }
     #g-pointer-2::after { display: none; }

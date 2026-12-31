@@ -15,7 +15,7 @@
   "beian": "",
   "link_1": ["https://lider7214.cn/", "fa-solid fa-blog", "博客"],
   "link_2": ["https://pan.baidu.com/disk/main?from=homeFlow#/index?category=all", "fa-solid fa-cloud", "网盘"],
-  "link_3": ["https://music.163.com/", "fa-solid fa-music", "音乐"],
+  "link_3": ["#music", "fa-solid fa-music", "音乐"],
   "link_4": ["https://cn.bing.com/", "fa-solid fa-compass", "起始页"],
   "link_5": ["https://www.xidian.cc/", "fa-solid fa-book-bookmark", "网址集"],
   "link_6": ["./mosi/index.html", "fa-solid fa-flask", "实验室"],

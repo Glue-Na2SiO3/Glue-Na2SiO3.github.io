@@ -198,6 +198,7 @@
                                             <div class="music-button">
                                                 <div id="music-open">音乐列表</div>
                                                 <div id="music-close">回到一言</div>
+                                                <span class="music-time" id="music-time">00:00 / --:--</span>
                                             </div>
                                             <div class="music-control">
                                                 <i class="fa-solid fa-backward-step" id="last" role="button" tabindex="0" aria-label="上一首"></i>
@@ -205,6 +206,8 @@
                                                 <i class="fa-solid fa-forward-step" id="next" role="button" tabindex="0" aria-label="下一首"></i>
                                             </div>
                                             <div class="music-vis" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                                            <div class="music-channels" id="music-channels" role="tablist" aria-label="电台频道"></div>
+                                            <div class="music-progress" id="music-progress" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="点击或拖动跳转"><i id="music-progress-fill"></i><b aria-hidden="true"></b></div>
                                             <div class="music-lyric" id="music-lyric" aria-live="off"></div>
                                             <div class="music-menu">
                                                 <span class="disc" id="music-disc" aria-hidden="true"></span>
@@ -220,6 +223,7 @@
                                         <div class="music-list-panel" id="music-list-panel" aria-hidden="true">
                                             <div class="mlp-head"><i class="fa-solid fa-list-ul"></i><span>播放列表</span><button type="button" id="music-list-close" aria-label="关闭列表"><i class="fa-solid fa-xmark"></i></button></div>
                                             <div class="mlp-list" id="music-list"></div>
+                                            <div class="mlp-foot">歌单来自云端曲库（Meting · 网易云歌单）· 站内直接播放，自动循环</div>
                                         </div>
                                     </div>
                                 </div>
@@ -263,7 +267,7 @@
                                 <div class="row">
                                     <div class="col"><a id="link-url-1" href="https://lider7214.cn/" target="_blank" rel="noopener"><div class="link-card cards"><i id="link-icon-1" class="fa-solid fa-blog"></i><span class="link-name" id="link-name-1">博客</span></div></a></div>
                                     <div class="col 2"><a id="link-url-2" href="https://pan.baidu.com/disk/main?from=homeFlow#/index?category=all" target="_blank" rel="noopener"><div class="link-card cards"><i id="link-icon-2" class="fa-solid fa-cloud"></i><span class="link-name" id="link-name-2">网盘</span></div></a></div>
-                                    <div class="col"><a id="link-url-3" href="https://music.163.com/" target="_blank" rel="noopener"><div class="link-card cards"><i id="link-icon-3" class="fa-solid fa-music"></i><span class="link-name" id="link-name-3">音乐</span></div></a></div>
+                                    <div class="col"><a id="link-url-3" href="#music" title="打开云端电台，随时可听"><div class="link-card cards"><i id="link-icon-3" class="fa-solid fa-music"></i><span class="link-name" id="link-name-3">音乐</span></div></a></div>
                                 </div>
                                 <div class="row">
                                     <div class="col"><a id="link-url-4" href="https://cn.bing.com/" target="_blank" rel="noopener"><div class="link-card cards"><i id="link-icon-4" class="fa-solid fa-compass"></i><span class="link-name" id="link-name-4">起始页</span></div></a></div>
@@ -390,8 +394,8 @@
                             <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
-                        <a class="api-item" data-api="music" href="https://api.injahow.cn/meting/?server=netease&type=playlist&id=7452421335" target="_blank" rel="noopener">
-                            <span class="api-name"><i class="fa-solid fa-music"></i> 音乐歌单</span>
+                        <a class="api-item" data-api="music" href="https://api.injahow.cn/meting/?server=netease&type=playlist&id=3778678" target="_blank" rel="noopener">
+                            <span class="api-name"><i class="fa-solid fa-music"></i> 云端电台曲库</span>
                             <span class="api-meter" aria-hidden="true"><i></i></span>
                             <span class="api-state"><span class="api-badge">检测中</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                         </a>
@@ -411,7 +415,7 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;6.1</span>
+                                <span class="version">&nbsp;v&nbsp;6.2</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
@@ -439,6 +443,10 @@
                                     <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.2 看板娘升级为 Live2D：接入开源项目 oh-my-live2d 与 GitHub 模型库</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.2 看板娘支持点击互动、气泡提示，加载失败自动回退到 SVG 小萤</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.2 电台改用云端曲库：四张歌单循环播放，支持切歌单、切歌与歌词同步</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.2 音乐站内直接播放，不再读取本地音频，也不跳转任何外部音乐平台</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 新增快捷指令面板：Ctrl / ⌘ + K 或 / 搜索页面、入口与动作</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 看板娘小萤眼神跟随光标，音乐响起时会跟着哼歌</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 首屏新增小站数据条：开源作品、百宝箱数量与相伴天数</span>
@@ -525,7 +533,7 @@
                             </div>
                         </div>
                         <div class="box-right">
-                            <div id="aplayer"><span>音乐播放器加载中…</span></div>
+                            <div id="aplayer"><span>曲库加载中…</span></div>
                         </div>
                     </div>
                 </div>
@@ -597,6 +605,9 @@
         <button type="button" class="m-hide" id="mascot-hide" aria-label="收起看板娘" title="收起看板娘"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
+    <!-- 电台音频（云端曲库，站内播放） -->
+    <audio id="music-audio" preload="metadata" aria-hidden="true"></audio>
+
     <!-- 迷你音乐悬浮球 -->
     <div class="music-ball" id="music-ball">
         <button class="mb-main" id="music-ball-main" type="button" aria-label="打开音乐面板" title="打开音乐面板"><i class="fa-solid fa-compact-disc"></i></button>
@@ -614,6 +625,8 @@
     <script defer src="./js/time.js"></script>
     <script defer src="./js/fx.js"></script>
     <script defer src="./js/v6.js"></script>
+    <!-- Live2D 看板娘（开源项目 oh-my-live2d，加载失败自动回退到 SVG 小萤） -->
+    <script defer src="./js/live2d.js"></script>
     <script defer src="./js/swipe.js"></script>
 </body>
 </html>

@@ -627,10 +627,12 @@
         '<circle cx="80" cy="80" r="24" fill="#ffe9d2"/>',
         '<path d="M56 78 q6 -26 24 -26 t24 26 q-10 -12 -24 -10 t-24 10z" fill="url(#mHair)"/>',
         '<g class="m-eyes">',
+        '<g class="m-pupils">',
         '<ellipse cx="70" cy="84" rx="3.2" ry="4.4" fill="#1a2036"/>',
         '<ellipse cx="90" cy="84" rx="3.2" ry="4.4" fill="#1a2036"/>',
         '<circle cx="71.2" cy="82.4" r="1.1" fill="#ffffff"/>',
         '<circle cx="91.2" cy="82.4" r="1.1" fill="#ffffff"/>',
+        '</g>',
         '</g>',
         '<ellipse cx="63" cy="92" rx="4" ry="2.2" fill="#ff9fc4" opacity=".55"/>',
         '<ellipse cx="97" cy="92" rx="4" ry="2.2" fill="#ff9fc4" opacity=".55"/>',
@@ -645,6 +647,10 @@
         '<path d="M112 118 q9 6 5 14" fill="none" stroke="#8a6a3a" stroke-width="1.4" stroke-linecap="round"/>',
         '<circle cx="116" cy="136" r="12" fill="url(#mGlow)"/>',
         '<circle cx="116" cy="136" r="4.6" fill="#ffe6a8"/>',
+        '</g>',
+        '<g class="m-notes" aria-hidden="true">',
+        '<text x="108" y="56" font-size="15" fill="#ffd479">♪</text>',
+        '<text x="124" y="42" font-size="11" fill="#ffe6a8">♫</text>',
         '</g>',
         '</svg>'
     ].join('');
@@ -684,6 +690,39 @@
     function bindMascot() {
         if (!mascotEl || !figureEl) return;
         figureEl.innerHTML = MASCOT_SVG;
+
+        /* 眼神跟随光标 */
+        var pupils = figureEl.querySelector('.m-pupils');
+        if (pupils && !isMobile && !reduceMotion) {
+            var eyeRaf = 0, eyeTx = 0, eyeTy = 0, eyeX = 0, eyeY = 0;
+            document.addEventListener('pointermove', function (e) {
+                if (!prefs.mascot || eyeRaf) return;
+                eyeRaf = requestAnimationFrame(function () {
+                    eyeRaf = 0;
+                    var r = figureEl.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    var cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.44;
+                    var dx = e.clientX - cx, dy = e.clientY - cy;
+                    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+                    var k = Math.min(1, d / 280);
+                    eyeTx = (dx / d) * 1.9 * k;
+                    eyeTy = (dy / d) * 1.5 * k;
+                    if (Math.abs(eyeTx - eyeX) < 0.04 && Math.abs(eyeTy - eyeY) < 0.04) return;
+                    eyeX = eyeTx; eyeY = eyeTy;
+                    pupils.style.transform = 'translate(' + eyeTx.toFixed(2) + 'px,' + eyeTy.toFixed(2) + 'px)';
+                });
+            }, { passive: true });
+        }
+
+        /* 音乐响起时跟着哼歌 */
+        var musicBox = document.getElementById('music');
+        if (musicBox && window.MutationObserver) {
+            var mo = new MutationObserver(function () {
+                mascotEl.classList.toggle('singing', musicBox.classList.contains('playing'));
+            });
+            mo.observe(musicBox, { attributes: true, attributeFilter: ['class'] });
+        }
+
         on(figureEl, 'click', function () {
             mascotEl.classList.add('happy');
             setTimeout(function () { mascotEl.classList.remove('happy'); }, 720);
@@ -755,6 +794,269 @@
         });
     }
 
+    /* ---------------- 首屏小站数据（数字滚动） ---------------- */
+    function heroStats() {
+        var box = document.getElementById('hero-stats');
+        if (!box) return;
+        var start = new Date(2022, 10, 1).getTime();
+        var days = Math.max(1, Math.floor((Date.now() - start) / 86400000));
+        var nodes = $all('b', box);
+        if (!nodes.length) return;
+        var targets = nodes.map(function (b, i) {
+            if (i === 2) return days;
+            return parseInt(b.getAttribute('data-hs') || b.textContent, 10) || 0;
+        });
+        targets.forEach(function (v, i) { nodes[i].setAttribute('data-hs', String(v)); });
+        if (reduceMotion) {
+            nodes.forEach(function (b, i) { b.textContent = String(targets[i]); });
+            return;
+        }
+        nodes.forEach(function (b) { b.textContent = '0'; });
+        var t0 = 0, dur = 1200;
+        function step(ts) {
+            if (!t0) t0 = ts;
+            var p = Math.min(1, (ts - t0) / dur);
+            var e = 1 - Math.pow(1 - p, 3);
+            nodes.forEach(function (b, i) { b.textContent = String(Math.round(targets[i] * e)); });
+            if (p < 1) requestAnimationFrame(step);
+        }
+        window.setTimeout(function () { requestAnimationFrame(step); }, 200);
+    }
+
+    /* ---------------- 快捷指令面板（Ctrl / ⌘ + K 或 /） ---------------- */
+    function bindCmdk() {
+        var box = document.getElementById('cmdk');
+        var input = document.getElementById('cmdk-input');
+        var list = document.getElementById('cmdk-list');
+        var empty = document.getElementById('cmdk-empty');
+        var openBtn = document.getElementById('cmdk-open');
+        if (!box || !input || !list) return;
+
+        var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        var combo = isMac ? '⌘ K' : 'Ctrl K';
+        $all('.foot-cmdk kbd').forEach(function (k) { k.textContent = combo; });
+
+        var items = [];
+        var seen = {};
+        function icoOf(a) {
+            var i = a.querySelector('i');
+            return i ? i.className : 'fa-solid fa-link';
+        }
+        function add(group, title, sub, ico, kw, run) {
+            items.push({
+                group: group, title: title, sub: sub || '', ico: ico,
+                kw: (title + ' ' + (sub || '') + ' ' + (kw || '')).toLowerCase(),
+                run: run
+            });
+        }
+        function go(href) { return function () { location.href = href; }; }
+        function openTab(href) {
+            return function () {
+                if (!/^https?:/i.test(href)) { location.href = href; return; }
+                var a = document.createElement('a');
+                a.href = href;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            };
+        }
+        function clickEl(sel) {
+            return function () { var el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (el) el.click(); };
+        }
+
+        /* 页面 */
+        [
+            ['小站首页', '回到小站首页', 'fa-solid fa-house', './', 'home index 首页 主页 回到'],
+            ['GitHub 项目展厅', '6 个开源作品的展示页', 'fa-brands fa-github', './projects.html', 'github projects 项目 展厅 作品 开源'],
+            ['时光相册', '灯箱看大图与胶片滤镜', 'fa-regular fa-images', './photos.html', 'photos 相册 照片 图片 灯箱'],
+            ['百宝箱', '81 个前端小玩意', 'fa-solid fa-gift', './baibaoxiang/index.html', 'box 百宝箱 小玩意 工具 项目'],
+            ['关于我', '个人名片、成长时间线与代表作', 'fa-solid fa-user-large', './about.html', 'about 关于 我 名片 时间线 简介'],
+            ['实验室', '一些还没整理好的实验页面', 'fa-solid fa-flask', './mosi/index.html', 'lab 实验室 实验'],
+            ['文件库', '按目录归档的文件索引', 'fa-solid fa-box-archive', './shiyan/dirc.html', 'file 文件库 文件 目录']
+        ].forEach(function (p) {
+            seen[p[3]] = 1;
+            add('页面', p[0], p[1], p[2], p[4], go(p[3]));
+        });
+        /* 首屏磁贴里剩余的外部入口 */
+        $all('#quick-links a').forEach(function (a) {
+            var href = a.getAttribute('href') || '';
+            if (!href || seen[href]) return;
+            seen[href] = 1;
+            var nameEl = a.querySelector('.link-name');
+            var name = nameEl ? nameEl.textContent.trim() : '入口';
+            var ext = /^https?:/i.test(href);
+            add('入口', name, ext ? '外部网站 · 新窗口访问' : '站内页面', icoOf(a), 'link 入口 快捷 ' + name, ext ? openTab(a.href) : go(href));
+        });
+        /* 抽屉里的工具入口 */
+        $all('#more .row a[href]').forEach(function (a) {
+            var href = a.getAttribute('href') || '';
+            if (!href || seen[href]) return;
+            seen[href] = 1;
+            var nameEl = a.querySelector('.link-name');
+            var name = nameEl ? nameEl.textContent.trim() : '工具';
+            var ext = /^https?:/i.test(href);
+            add('工具', name, ext ? '更多抽屉里的外部工具' : '更多抽屉里的站内页面', icoOf(a), 'tool 工具 ' + name, ext ? openTab(a.href) : go(href));
+        });
+        /* 接口直达 */
+        $all('#more .api-item').forEach(function (a) {
+            var nameEl = a.querySelector('.api-name');
+            var name = nameEl ? nameEl.textContent.trim() : '接口';
+            add('接口', name, '接口自检里的直达链接', 'fa-solid fa-plug', 'api 接口 ' + name, openTab(a.href));
+        });
+        /* 动作 */
+        add('动作', '换一句格言', '再抽一句一言 / 诗词 / 格言', 'fa-solid fa-feather-pointed', 'quote 格言 一言 诗词 换一句', function () {
+            var h = document.getElementById('hitokoto');
+            if (h) h.click();
+        });
+        add('动作', '打开 / 收起「更多」抽屉', '工具、接口自检与时间胶囊', 'fa-solid fa-layer-group', 'more drawer 抽屉 更多', clickEl('#switchmore'));
+        add('动作', '打开设置面板', '主题配色、偏好开关与更新日志', 'fa-solid fa-sliders', 'setting 设置 主题 偏好', function () {
+            var c = document.getElementById('container');
+            if (c && !c.classList.contains('mores')) {
+                var sw = document.getElementById('switchmore');
+                if (sw) sw.click();
+                setTimeout(function () { var om = document.getElementById('openmore'); if (om) om.click(); }, 140);
+            } else {
+                var om2 = document.getElementById('openmore');
+                if (om2) om2.click();
+            }
+        });
+        add('动作', '打开音乐播放器', '歌单、歌词与律动频谱', 'fa-solid fa-compact-disc', 'music 音乐 播放器 歌单 播放', function () {
+            var om = document.getElementById('open-music');
+            if (om) om.click();
+        });
+        [['暖金', ''], ['冰蓝', 'ice'], ['樱粉', 'sakura'], ['暗夜紫', 'night']].forEach(function (t) {
+            add('动作', '切换主题：' + t[0], '立即换一套配色', 'fa-solid fa-palette', 'theme 主题 配色 ' + t[0], function () {
+                var chip = document.querySelector('.theme-chip[data-theme-opt="' + t[1] + '"]');
+                if (chip) chip.click();
+            });
+        });
+        add('动作', '收起 / 唤出看板娘小萤', '右下角那个提灯笼的小家伙', 'fa-solid fa-wand-magic-sparkles', 'mascot 看板娘 小萤 隐藏 显示', clickEl('#pref-mascot'));
+        add('动作', '开关点击音效', 'WebAudio 合成的轻音反馈，默认关闭', 'fa-solid fa-volume-high', 'sound 音效 声音 静音', clickEl('#pref-sound'));
+        add('动作', '开关光标拖尾', '鼠标划过时的小光点', 'fa-solid fa-arrow-pointer', 'trail 光标 拖尾 鼠标', clickEl('#pref-trail'));
+        add('动作', '放一场星夜烟花', '触发隐藏彩蛋', 'fa-solid fa-fire', 'fireworks 烟花 彩蛋 celebrate', function () {
+            if (typeof window.celebrate === 'function') window.celebrate();
+        });
+        add('动作', '唤醒一片萤火虫', '触发隐藏彩蛋', 'fa-solid fa-worm', 'firefly 萤火虫 彩蛋', function () {
+            if (typeof window.fireflyBoost === 'function') window.fireflyBoost(9);
+        });
+        add('动作', '打开秘密终端', '查看所有隐藏彩蛋', 'fa-solid fa-terminal', 'egg 彩蛋 秘密 终端 secret', function () {
+            try { document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })); } catch (e) {}
+        });
+
+        var active = 0, shown = [];
+
+        function match(q) {
+            q = String(q || '').trim().toLowerCase();
+            if (!q) return items.slice();
+            var toks = q.split(/\s+/);
+            return items.filter(function (it) {
+                return toks.every(function (t) { return it.kw.indexOf(t) >= 0; });
+            });
+        }
+        function paintActive() {
+            $all('.cmdk-item', list).forEach(function (el, i) {
+                var onNow = i === active;
+                el.classList.toggle('active', onNow);
+                el.setAttribute('aria-selected', onNow ? 'true' : 'false');
+            });
+            var cur = list.querySelector('.cmdk-item.active');
+            if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+        }
+        function render() {
+            shown = match(input.value);
+            if (active >= shown.length) active = 0;
+            if (active < 0) active = 0;
+            var html = '', lastGroup = '';
+            shown.forEach(function (it, i) {
+                if (it.group !== lastGroup) {
+                    html += '<div class="cmdk-group" role="presentation">' + esc(it.group) + '</div>';
+                    lastGroup = it.group;
+                }
+                html += '<button type="button" class="cmdk-item' + (i === active ? ' active' : '') + '" role="option" aria-selected="' + (i === active ? 'true' : 'false') + '" data-i="' + i + '">' +
+                    '<span class="ci-ico" aria-hidden="true"><i class="' + esc(it.ico) + '"></i></span>' +
+                    '<span class="ci-txt"><b>' + esc(it.title) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span>' +
+                    '<span class="ci-g">' + esc(it.group) + '</span>' +
+                    '</button>';
+            });
+            list.innerHTML = html;
+            list.style.display = shown.length ? '' : 'none';
+            if (empty) empty.classList.toggle('show', shown.length === 0);
+            paintActive();
+        }
+        function open() {
+            box.classList.add('open');
+            box.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('cmdk-open');
+            input.value = '';
+            active = 0;
+            render();
+            window.setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+        }
+        function close() {
+            if (!box.classList.contains('open')) return;
+            box.classList.remove('open');
+            box.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('cmdk-open');
+            try { input.blur(); } catch (e) {}
+        }
+        function run(i) {
+            var it = shown[i];
+            if (!it) return;
+            close();
+            sound('ok');
+            try { it.run(); } catch (e) {}
+        }
+
+        on(input, 'input', function () { active = 0; render(); });
+        on(list, 'click', function (e) {
+            var b = e.target.closest && e.target.closest('.cmdk-item');
+            if (!b) return;
+            run(parseInt(b.getAttribute('data-i'), 10) || 0);
+        });
+        on(list, 'mousemove', function (e) {
+            var b = e.target.closest && e.target.closest('.cmdk-item');
+            if (!b) return;
+            var i = parseInt(b.getAttribute('data-i'), 10) || 0;
+            if (i === active) return;
+            active = i;
+            paintActive();
+        });
+        on(input, 'keydown', function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!shown.length) return;
+                active = (active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length;
+                paintActive();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                run(active);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                close();
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+            }
+        });
+        on(box, 'click', function (e) { if (e.target === box) close(); });
+        on(openBtn, 'click', function () { open(); });
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+                e.preventDefault();
+                if (box.classList.contains('open')) close(); else open();
+                return;
+            }
+            if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                var t = e.target, tag = t && t.tagName ? t.tagName : '';
+                if (/INPUT|TEXTAREA|SELECT/.test(tag) || (t && t.isContentEditable)) return;
+                if (box.classList.contains('open')) return;
+                e.preventDefault();
+                open();
+            }
+        }, true);
+    }
+
     /* ---------------- 初始化 ---------------- */
     function initV6() {
         /* 同步首屏已有格言，保证工具条状态与显示一致 */
@@ -782,6 +1084,8 @@
         setTrailVisible(prefs.trail);
         bindMascot();
         bindLinkPop();
+        heroStats();
+        bindCmdk();
         $all('.theme-chip').forEach(function (chip) {
             chip.addEventListener('click', function () {
                 if (!prefs.mascot) return;

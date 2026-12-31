@@ -141,6 +141,13 @@
                                 <span class="gh-cta-text"><strong>我的 GitHub 项目</strong><small>6 个开源作品 · 点进来逛逛</small></span>
                                 <span class="gh-cta-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                             </a>
+
+                            <!-- 小站数据 -->
+                            <div class="hero-stats" id="hero-stats" role="list" aria-label="小站数据">
+                                <div class="hs-item" role="listitem"><b data-hs="6">6</b><span>开源作品</span></div>
+                                <div class="hs-item" role="listitem"><b data-hs="81">81</b><span>百宝箱小玩意</span></div>
+                                <div class="hs-item" role="listitem"><b data-hs="days">0</b><span>天与你相伴</span></div>
+                            </div>
                         </div>
                     </div>
 
@@ -404,7 +411,7 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;6.0</span>
+                                <span class="version">&nbsp;v&nbsp;6.1</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
@@ -432,6 +439,10 @@
                                     <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 新增快捷指令面板：Ctrl / ⌘ + K 或 / 搜索页面、入口与动作</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 看板娘小萤眼神跟随光标，音乐响起时会跟着哼歌</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 首屏新增小站数据条：开源作品、百宝箱数量与相伴天数</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.1 页面之间切换加入平滑过渡，跳转不再生硬</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 随 24 小时时辰与实时天气换装的沉浸氛围层</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 书法标题、暗夜紫主题、加载页进度条与诗句</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.0 格言卡支持打字机、翻转看出处与本地收藏</span>
@@ -529,6 +540,8 @@
                 <a class="foot-projects" href="./projects.html"><i class="fa-brands fa-github"></i> GitHub 项目</a>
                 <span class="foot-sep">&nbsp;·&nbsp;</span>
                 <a class="foot-about" href="./about.html"><i class="fa-solid fa-user-large"></i> 关于我</a>
+                <span class="foot-sep foot-sep-cmdk">&nbsp;·&nbsp;</span>
+                <button type="button" class="foot-cmdk" id="cmdk-open" aria-label="打开快捷指令面板" title="搜索页面、入口与动作"><i class="fa-solid fa-terminal"></i><em>快捷指令</em> <kbd>Ctrl K</kbd></button>
                 <span id="beian"></span>
             </div>
             <div id="lrc"></div>
@@ -549,10 +562,30 @@
                 <li><span>经典秘技触发星夜烟花</span><kbd>↑↑↓↓←→←→ B A</kbd></li>
                 <li><span>连击页脚 5 次打开本面板</span><kbd>页脚 × 5</kbd></li>
                 <li><span>随时唤出本面板</span><kbd>?</kbd></li>
+                <li><span>唤出快捷指令面板</span><kbd>Ctrl / ⌘ + K</kbd></li>
             </ul>
             <div class="egg-actions">
                 <button class="egg-btn primary" id="egg-fireworks"><i class="fa-solid fa-fire"></i> 放一场烟花</button>
                 <button class="egg-btn" id="egg-fireflies"><i class="fa-solid fa-worm"></i> 唤醒萤火虫</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快捷指令面板（Ctrl / ⌘ + K 或 /） -->
+    <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="快捷指令面板" aria-hidden="true">
+        <div class="cmdk-panel" role="document">
+            <div class="cmdk-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="cmdk-input" type="text" placeholder="搜索页面、项目入口、小工具，或输入动作…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索指令" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+                <kbd>Esc</kbd>
+            </div>
+            <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="指令列表"></div>
+            <div class="cmdk-empty" id="cmdk-empty">没有找到相关指令，换个关键词试试</div>
+            <div class="cmdk-foot">
+                <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+                <span><kbd>Enter</kbd> 执行</span>
+                <span><kbd>Esc</kbd> 关闭</span>
+                <span class="cmdk-brand">秋萤野马 · 快捷指令</span>
             </div>
         </div>
     </div>

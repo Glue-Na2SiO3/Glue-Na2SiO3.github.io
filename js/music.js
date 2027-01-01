@@ -204,7 +204,7 @@
             .catch(function () {
                 state.loading = false;
                 paintChannels();
-                if (!state.list.length) setLoadingText('云端曲库暂时调不出来，点播放重试');
+                if (!state.list.length) setLoadingText('云端曲库暂时没接通，点播放重试');
                 toast('云端曲库没调出来，稍后再试试');
                 if (typeof cb === 'function') cb();
             });
@@ -597,7 +597,13 @@
         if (!box) return;
         if (state.libIO) { try { state.libIO.disconnect(); } catch (e) {} state.libIO = null; }
         if (!state.list.length) {
-            box.innerHTML = '<div class="lib-list"><div class="lib-title"><i class="fa-solid fa-compact-disc"></i><span>秋萤电台</span><small>' + (state.loading ? '正在调频…' : '曲库暂时不可用') + '</small></div></div>';
+            /* 失联空态：给一段能看懂的说明 + 一个「重新调频」的台阶，别只留一行小字 */
+            box.innerHTML = '<div class="lib-list"><div class="lib-empty">' +
+                '<i class="fa-solid fa-satellite-dish"></i>' +
+                '<b>秋萤电台</b>' +
+                '<small>' + (state.loading ? '正在调频，稍等片刻…' : '云端曲库暂时没接通，可能是网络打了个盹。恢复后会自动补上，也可以现在手动再调一次。') + '</small>' +
+                (state.loading ? '' : '<button type="button" class="lib-retry" id="lib-retry"><i class="fa-solid fa-rotate-right"></i> 重新调频</button>') +
+                '</div></div>';
             return;
         }
         var ch = channel();
@@ -681,6 +687,7 @@
         });
         on(document.getElementById('aplayer'), 'click', function (e) {
             if (!e.target || !e.target.closest) return;
+            if (e.target.closest('#lib-retry')) { loadChannel(state.ch); return; }
             if (e.target.closest('#lib-sync')) { syncLiked(true); return; }
             var b = e.target.closest('.lib-item');
             if (!b) return;
@@ -729,6 +736,11 @@
             musicEl.classList.toggle('list-open', open);
             var panel = document.getElementById('music-list-panel');
             if (panel) panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+            /* 展开时把正在播的那一首滚进可视区，不用自己找 */
+            if (open) setTimeout(function () {
+                var cur = document.querySelector('#music-list .mlp-item.active');
+                if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ block: 'nearest' }); } catch (x) {} }
+            }, 80);
         });
         on(document.getElementById('music-list-close'), 'click', function () {
             if (musicEl) musicEl.classList.remove('list-open');
@@ -746,17 +758,9 @@
             showMusicBall(true);
         });
         on(document.getElementById('music-open'), 'click', function () {
-            if (window.innerWidth >= 990) {
-                var box = document.getElementById('box');
-                var row = document.getElementById('row');
-                var more = document.getElementById('more');
-                if (box) box.style.display = 'block';
-                if (row) row.style.display = 'none';
-                if (more) more.style.cssText = 'display:none !important';
-            } else {
-                var toggleBtn = document.getElementById('music-list-toggle');
-                if (toggleBtn) toggleBtn.click();
-            }
+            /* 无论桌面还是手机，都展开卡片下方的播放列表浮层，不再弹设置盒 */
+            var toggleBtn = document.getElementById('music-list-toggle');
+            if (toggleBtn) toggleBtn.click();
         });
         on(document.getElementById('music-ball-main'), 'click', function (e) { e.stopPropagation(); openPanel(); });
         on(document.getElementById('music-ball-play'), 'click', function (e) { e.stopPropagation(); toggle(); });
@@ -789,7 +793,7 @@
             var t = track();
             if (t && audio.duration > 0 && audio.duration <= 33 && !t.preview) {
                 t.preview = true;
-                toast('《' + t.name + '》是会员曲，云端只放 30 秒试听，听完自动跳下一首', 2800);
+                toast('《' + t.name + '》是会员曲 · 试听 30 秒后自动下一首', 2400);
                 paintLyric(true);
             }
             updateTime(); updateProgress();

@@ -262,6 +262,14 @@ $('#hitokoto').on('mouseenter', function () { ensureMusic(); })
         e.stopPropagation();
         $('#hitokoto').css('display', 'none');
         $('#music').css('display', 'flex');
+        /* 手机端从磁贴打开时，把滚动区归零让播放器卡片完整露头（scrollIntoView 会被容器自身偏移带偏，标题少一截） */
+        if (window.innerWidth <= 720) {
+            var rowEl = document.getElementById('row');
+            if (rowEl) {
+                try { rowEl.scrollTo({ top: 0, behavior: 'auto' }); } catch (x) { rowEl.scrollTop = 0; }
+            }
+            try { window.scrollTo(0, 0); } catch (x) {}
+        }
         if (musicLoader.state !== 'ready') {
             $('#music-name').text('曲库加载中…');
             ensureMusic(function () {
@@ -299,6 +307,7 @@ function weatherIcon(code) {
 function renderWeather(city, data) {
     const cur = data && data.current;
     if (!cur) throw new Error('天气数据为空');
+    $('#upWeather').removeClass('wea-fail');
     $('#city_text').text(city);
     $('#wea_icon').attr('class', 'fa-solid ' + weatherIcon(cur.weather_code));
     $('#wea_text').text(WMO_WEATHER[cur.weather_code] || '天气良好');
@@ -360,6 +369,7 @@ const CITY_CN = {
 };
 
 function getWeather() {
+    $('#upWeather').removeClass('wea-fail');
     $('#wea_text').text('加载中');
     $('#wea_icon').attr('class', 'fa-solid fa-location-dot');
     var ok = false;
@@ -393,6 +403,10 @@ function getWeather() {
         $('#tem_text').text('');
         $('#win_text').text('');
         $('#win_speed').text('');
+        $('#wea-extra').html('');
+        $('#wea-forecast').html('');
+        /* 卡片进入「天气失联」态：CSS 会用一行可点的空态占位补齐版心 */
+        $('#upWeather').addClass('wea-fail');
     });
 }
 getWeather();

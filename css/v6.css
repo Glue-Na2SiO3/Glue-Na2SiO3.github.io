@@ -2183,3 +2183,613 @@ body.starmap-on #quick-links .lc-disc { animation-duration: 4s; }
     .lib-sync.on i { animation: none; }
     .lib-sync:hover { transform: none; }
 }
+
+/* ==========================================================================
+   v6.6 留白与呼吸感精修（50 条 UX 逐条落地）
+   —— 挤的让开、空的填实、错的归位；弹层与彩蛋的起落统一节奏
+   ========================================================================== */
+
+/* ---------- A. 一言卡（1–5） ---------- */
+/* 1/3. 头部标签不再被挤压成竖排；工具组用细线分组 */
+.hitokoto .quote-head { gap: 5px; flex-wrap: nowrap; min-height: 26px; }
+.hitokoto .quote-head > i { flex: 0 0 auto; }
+.hitokoto .quote-head .quote-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 2px 8px;
+    font-size: .7rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+.hitokoto .quote-tools {
+    margin-left: 0;
+    padding-left: 7px;
+    gap: 4px;
+    border-left: 1px solid rgba(255, 255, 255, .12);
+}
+.hitokoto .quote-tool { width: 24px; height: 24px; font-size: .62rem; }
+/* 2. 「换一句」只在足够宽的卡片里出现，窄一点就让位给标签与工具 */
+.hitokoto .quote-head .hint {
+    flex: 0 0 auto;
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: .64rem;
+    letter-spacing: .02em;
+    opacity: .5;
+}
+@media (max-width: 1560px) {
+    .hitokoto .quote-head .hint { display: none; }
+    .hitokoto .quote-tools { margin-left: auto; }
+}
+/* 4/5. 翻面出处卡：正文垂直居中，底部提示不再悬在半空 */
+.hitokoto .quote-back { padding: 16px 20px 14px; gap: 6px; }
+.qb-main { margin-top: auto; margin-bottom: auto; padding-top: 2px; }
+.qb-note { margin-top: 6px; }
+.qb-foot { margin-top: 0; font-size: .64rem; line-height: 1.5; }
+
+/* ---------- B. 时间与天气卡（6–9） ---------- */
+/* 6/7/9. 重新分配纵向空间：三日预报完整落在卡内，不再被裁切 */
+.time { padding: 14px 18px; }
+.time .card-label { margin-bottom: 2px; }
+.timeshow { line-height: 1.34; }
+span.time-text { font-size: 2.42rem; }
+.time .weather {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 6px;
+    font-size: .84rem;
+    line-height: 1.45;
+}
+.time .weather > span { white-space: nowrap; }
+.wea-extra { margin-top: 0; gap: 2px 9px; }
+.wea-forecast { margin-top: 4px; padding-top: 5px; gap: 5px; }
+.wf-day { padding: 3px 2px; gap: 0; line-height: 1.4; font-size: .66rem; }
+.wf-day b { font-size: .68rem; }
+.wf-day i { font-size: .72rem; line-height: 1.25; }
+.wf-day em { font-size: .7rem; }
+.wf-day em small { font-size: .64rem; }
+@media (max-width: 1200px) {
+    .time { padding: 12px 15px; }
+    span.time-text { font-size: 2.18rem; }
+}
+/* 8. 取不到天气时的可点空态，代替一大片空白 */
+.time.wea-fail .wea-forecast:empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    padding: 7px 10px;
+    border: 1px dashed rgba(255, 255, 255, .12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .03);
+    font-size: .68rem;
+    letter-spacing: .04em;
+    color: rgba(244, 246, 255, .52);
+}
+.time.wea-fail .wea-forecast:empty::before { content: '天气数据暂时失联 · 点这张卡重新刷新'; }
+.time.wea-fail .weather { opacity: .82; }
+
+/* ---------- C. 左栏 / 个人区（10–15） ---------- */
+/* 10. 状态胶囊：始终单行，不再因为窄屏换行而跳动 */
+.status-line { max-width: 100%; }
+.status-line > span { white-space: nowrap; }
+/* 11. 头像光环与状态胶囊之间留出呼吸 */
+.status-line { margin-top: 14px; }
+/* 13. 社交圆按钮悬停时浮出名字 */
+@media (hover: hover) {
+    .social .link { position: relative; }
+    .social .link::after {
+        content: attr(aria-label);
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 8px);
+        transform: translate(-50%, -4px);
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: rgba(12, 15, 30, .94);
+        border: 1px solid rgba(var(--accent-rgb), .34);
+        color: #f2f4ff;
+        font-size: .64rem;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .22s ease, transform .22s ease;
+        z-index: 6;
+    }
+    .social .link:hover::after { opacity: 1; transform: translate(-50%, 0); }
+}
+/* 14. 小站数据条：数字与标签更清楚，悬停有回应 */
+.hero-stats { padding: 11px 4px; }
+.hero-stats b { font-size: 1.22rem; }
+.hero-stats .hs-item { gap: 2px; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) {
+    .hero-stats .hs-item:hover { transform: translateY(-2px); }
+    .hero-stats .hs-item:hover b { text-shadow: 0 0 22px rgba(var(--accent-rgb), .9); }
+}
+/* 15. 手机端标题与状态胶囊的层级 */
+@media (max-width: 720px) {
+    .img-title-big { font-size: 2.5rem; }
+    .status-line { margin-top: 13px; padding: 5px 12px; font-size: .7rem; gap: 5px; }
+}
+@media (max-width: 390px) {
+    .img-title-big { font-size: 2.26rem; }
+    .status-line { font-size: .67rem; gap: 4px; padding: 5px 10px; }
+}
+
+/* ---------- D. 网站列表 Bento（16–22） ---------- */
+/* 16. 两张主卡中段加一条「星轨虚线」，把图标与铭牌连起来 */
+#link-url-7 .link-card::after,
+#link-url-3 .link-card::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 86px;
+    width: 74px;
+    height: 1px;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 100% 50%, rgba(var(--accent-rgb), .9) 0 2px, transparent 2.6px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .2) 0 3px, transparent 3px 7px);
+}
+#link-url-3 .link-card::after { left: auto; right: 19px; top: 96px; }
+/* 17. 副标签字号：把 7–8.5px 提到可读的 10px 上下 */
+.line-links .line-sub { font-size: .64rem; letter-spacing: .22em; }
+#quick-links .link-sub { font-size: .64rem; letter-spacing: .16em; }
+#quick-links .lq-sq .link-sub { font-size: .62rem; letter-spacing: .14em; }
+#quick-links .lq-hero .link-sub { font-size: .64rem; letter-spacing: .2em; }
+#quick-links .lc-onair { font-size: .6rem; letter-spacing: .1em; }
+/* 18. 音乐磁贴的直播灯从图标角上挪到「On Air」旁 */
+#quick-links .lq-radio .lc-live { left: auto; right: 44px; top: 20px; }
+/* 19. 主磁贴悬停反馈更有弹性 */
+#quick-links.lq-bento .lq-hero .link-card { transition: transform .4s var(--ease-out), border-color .35s, box-shadow .4s; }
+@media (hover: hover) {
+    #quick-links.lq-bento .lq-hero:hover .link-card { transform: translateY(-3px); }
+}
+/* 20/21. 鼠标在网站列表上时看板娘自动让路，离开即回来 */
+.mascot, #oml2d-stage { transition: opacity .38s ease; }
+body:has(#quick-links:hover) .mascot,
+body:has(#quick-links:hover) #oml2d-stage { opacity: .2; }
+body:has(#quick-links:hover) .m-bubble { opacity: 0 !important; visibility: hidden !important; }
+.m-bubble { max-width: 186px; }
+/* 22. Live2D 状态栏收进视口内：保留原本的横条样式，只把右缘对齐，不再探出屏幕 */
+body #oml2d-statusBar {
+    right: 8px !important;
+    left: auto !important;
+    opacity: .82;
+}
+@media (max-width: 720px) {
+    #link-url-7 .link-card::after,
+    #link-url-3 .link-card::after { display: none; }
+    #quick-links .lq-radio .lc-live { left: 8px; right: auto; top: 8px; }
+    .m-bubble { max-width: 164px; }
+}
+
+/* ---------- E. 更多抽屉（23–30） ---------- */
+/* 23. 杂七杂八三列等宽铺开，标签不再挤在一起 */
+.more .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+    align-items: stretch;
+    justify-content: stretch;
+}
+.more .row .col { flex: none; width: auto; min-width: 0; }
+.more .row .link-card { width: 100%; padding-left: 6px; padding-right: 6px; }
+.more .row .link-name {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* 24/25. 分组标题去掉像翻页按钮的箭头，换成「圆点 + 标题 + 渐隐线」并统一间距 */
+.more .line.compact {
+    justify-content: flex-start;
+    gap: 8px;
+    margin: 18px 0 10px;
+}
+.more .line.compact:first-of-type { margin-top: 0; }
+.more .line.compact i { display: none; }
+.more .line.compact .line-text {
+    position: relative;
+    padding-left: 12px;
+    font-size: .86rem;
+    letter-spacing: .12em;
+}
+.more .line.compact .line-text::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(var(--accent-rgb), .85);
+}
+.more .line.compact::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(var(--accent-rgb), .32), transparent);
+}
+/* 26. 收藏空态更紧凑，不再像一整块占位板 */
+.fav-empty { padding: 9px 12px; font-size: .74rem; line-height: 1.6; }
+.more-empty { padding: 12px; font-size: .76rem; }
+/* 27. 时间胶囊：进度条更圆润，文字更清晰 */
+.date-text { font-size: .78rem; letter-spacing: .03em; line-height: 1.5; }
+.date .item { margin-bottom: 2px; }
+.date .progress { height: 8px; margin-top: 7px; border-radius: 999px; }
+/* 28/30. 抽屉：底部渐隐提示可继续滚动，滚动条更明显 */
+.more {
+    padding-bottom: 34px;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
+.more::-webkit-scrollbar { width: 6px; }
+.more::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), .4); border-radius: 999px; }
+.more::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), .66); }
+/* 29. 搜索框吸顶位置不再贴住抽屉上沿 */
+.more .more-search { top: -12px; }
+/* 接口自检与上方卡片组之间的留白 */
+.more .api-check { margin-top: 2px; }
+
+/* ---------- F. 设置盒（31–36） ---------- */
+/* 31/36. 右栏顶端与左侧标题对齐，曲库列表/空态卡各得其所 */
+.box-right { align-items: flex-start; justify-content: stretch; }
+#aplayer { width: 100%; }
+.lib-list { padding-right: 4px; }
+/* 曲库失联空态卡 */
+.lib-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 320px;
+    padding: 28px 20px;
+    text-align: center;
+    border-radius: 18px;
+    border: 1px dashed rgba(255, 255, 255, .12);
+    background: radial-gradient(260px 170px at 50% 0%, rgba(var(--accent-rgb), .1), transparent 72%);
+}
+.lib-empty > i {
+    font-size: 1.65rem;
+    color: rgba(var(--accent-rgb), .82);
+    animation: libPulse 2.6s ease-in-out infinite;
+}
+@keyframes libPulse {
+    0%, 100% { opacity: .55; transform: scale(.96); }
+    50% { opacity: 1; transform: scale(1.05); }
+}
+.lib-empty b { font-size: .95rem; letter-spacing: .12em; }
+.lib-empty small { max-width: 270px; font-size: .72rem; line-height: 1.75; color: var(--muted); }
+.lib-retry {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--accent-rgb), .45);
+    background: rgba(var(--accent-rgb), .12);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: .76rem;
+    cursor: pointer;
+    transition: background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
+}
+.lib-retry:hover {
+    background: rgba(var(--accent-rgb), .24);
+    border-color: rgba(var(--accent-rgb), .7);
+    color: #fff;
+    box-shadow: 0 10px 22px -12px rgba(var(--accent-rgb), .95);
+    transform: translateY(-1px);
+}
+/* 32. 标题区：版本号与 GitHub 图标居中对齐，图标变成可点的小圆钮 */
+.box-left .img-title .version {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .84rem;
+    letter-spacing: .08em;
+    vertical-align: middle;
+}
+.box-left .img-title a {
+    margin-left: 2px;
+    width: 26px;
+    height: 26px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: .8rem;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .14);
+    vertical-align: middle;
+    transition: color .22s, background .22s, border-color .22s, transform .22s;
+}
+.box-left .img-title a:hover {
+    color: #fff;
+    background: rgba(var(--accent-rgb), .22);
+    border-color: rgba(var(--accent-rgb), .5);
+    transform: translateY(-1px);
+}
+/* 33. 手风琴项节奏更松，箭头不再飘 */
+#accordion { margin-top: 18px; }
+.accordion-item { margin-bottom: 8px; }
+.accordion-item:last-child { margin-bottom: 0; }
+.accordion-button { padding: 12px 15px; font-size: .9rem; letter-spacing: .06em; }
+.accordion-button::after { width: 7px; height: 7px; }
+.accordion-body { padding: 13px 15px !important; }
+/* 34. 偏好列表行距 */
+.pref-row { padding: 10px 12px; gap: 10px; }
+.pref-row .pref-txt small { line-height: 1.55; }
+/* 35. 手机端设置盒改为随内容自适应高度，不再留一大截空底 */
+@media (max-width: 720px) {
+    .box-wrapper { height: auto; max-height: 88vh; overflow-y: auto; padding: 22px 18px 20px; gap: 14px; }
+    .box-left .img-title { padding-right: 26px; }
+    .box-right { width: 100%; }
+    .lib-empty { min-height: 150px; padding: 18px 14px; }
+    #accordion { margin-top: 14px; }
+}
+
+/* ---------- G. 音乐面板与播放列表（37–45） ---------- */
+/* 37/38. 播放列表改为卡片下方展开的浮层：不再缩在卡底被裁，也不抢设置盒 */
+#music.list-open { overflow: visible; z-index: 40; }
+#music.list-open::before { opacity: 0 !important; }
+.music#music > .music-list-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    height: min(380px, 56vh);
+    padding: 12px 12px 10px;
+    z-index: 30;
+    border-radius: 18px;
+    background: linear-gradient(165deg, rgba(25, 29, 54, .97), rgba(10, 13, 27, .985));
+    border: 1px solid rgba(var(--accent-rgb), .38);
+    box-shadow: 0 26px 60px -22px rgba(0, 0, 0, .92), 0 0 40px -18px rgba(var(--accent-rgb), .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+    transform-origin: 50% 0;
+    transform: translateY(-8px) scale(.97);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+.music#music > .music-list-panel::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 26px;
+    width: 12px;
+    height: 12px;
+    background: rgba(25, 29, 54, .97);
+    border-left: 1px solid rgba(var(--accent-rgb), .38);
+    border-top: 1px solid rgba(var(--accent-rgb), .38);
+    transform: rotate(45deg);
+    border-radius: 3px 0 0 0;
+}
+.music.list-open .music-list-panel { opacity: 1; visibility: visible; transform: none; }
+.music-list-panel .mlp-head { padding-bottom: 8px; }
+.music-list-panel .mlp-item { padding: 8px 10px; border-radius: 11px; }
+.music-list-panel .mlp-list { padding-right: 4px; }
+.music-list-panel .mlp-foot {
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    padding-top: 7px;
+    margin-top: 4px;
+    font-size: .62rem;
+    line-height: 1.5;
+    text-align: center;
+    color: rgba(244, 246, 255, .48);
+}
+/* 41. 「音乐列表」胶囊与底部列表按钮统一切换态 */
+.music.list-open #music-open,
+.music.list-open #music-list-toggle {
+    color: var(--accent);
+    border-color: rgba(var(--accent-rgb), .5);
+    background: rgba(var(--accent-rgb), .16);
+}
+/* 45. 面板顶行：两个胶囊 + 时间不再互相挤压 */
+.music .music-button { gap: 6px; }
+#music-open, #music-close { flex: 0 0 auto; padding: 4px 10px; font-size: .74rem; white-space: nowrap; }
+.music .music-time { margin-left: auto; font-size: .68rem; }
+/* 40. 频道胶囊单行横向滑动，不再折行顶乱高度 */
+.music-channels {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin: 0 -4px;
+    padding: 0 4px 2px;
+}
+.music-channels::-webkit-scrollbar { display: none; }
+.music-channels .mch { flex: 0 0 auto; }
+/* 44. 手机端让迷你播放球回来：挨着左下快捷按钮排排坐 */
+@media (max-width: 720px) {
+    .music-ball { left: 64px; bottom: 74px; z-index: 640; transform: scale(.88); transform-origin: left bottom; }
+    .music-ball.show { display: flex; }
+    .music-ball .mb-play { display: none; }
+    .music#music > .music-list-panel { height: min(320px, 46vh); }
+    .music-list-panel .mlp-foot { display: none; }
+}
+
+/* ---------- H. 快捷指令（46–47） ---------- */
+/* 46. 列表底部渐隐，提示还能往下翻 */
+.cmdk-list {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+}
+/* 47. 分组标题与徽标字号、脚注可读性 */
+.cmdk-group { padding: 10px 10px 5px; font-size: .68rem; letter-spacing: .14em; color: rgba(244, 246, 255, .5); }
+.cmdk-item .ci-g { padding: 2px 10px; font-size: .66rem; }
+.cmdk-foot { font-size: .72rem; }
+
+/* ---------- I. 秘密终端 / 彩蛋 / 弹层统一（48–50） ---------- */
+/* 48. 触发徽标不再挤压行文字，过长自动省略 */
+.egg-list li { gap: 10px; padding: 10px 12px 10px 14px; font-size: .84rem; }
+.egg-list li > span { min-width: 0; line-height: 1.55; }
+.egg-list li kbd {
+    flex: 0 0 auto;
+    max-width: 46%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: .68rem;
+    padding: 3px 9px;
+}
+/* 49. 三颗彩蛋按钮等宽成组，手机上主按钮独占一行 */
+.egg-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.egg-btn {
+    min-width: 0;
+    padding: 11px 8px;
+    font-size: .82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.egg-btn.primary { box-shadow: 0 10px 24px -12px rgba(var(--accent-rgb), .9); }
+.egg-btn:hover { box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .9); }
+@media (max-width: 480px) {
+    .egg-actions { grid-template-columns: 1fr 1fr; }
+    .egg-btn.primary { grid-column: 1 / -1; }
+}
+/* 50. 弹层遮罩与入场曲线统一；键盘焦点环在所有小控件上可见 */
+.egg-modal, .cmdk {
+    background: rgba(4, 6, 14, .66);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+.quote-tool:focus-visible,
+#music-list-toggle:focus-visible,
+#music-open:focus-visible,
+#music-close:focus-visible,
+.mlp-item:focus-visible,
+.lib-item:focus-visible,
+.lib-sync:focus-visible,
+.lib-retry:focus-visible,
+.fav-quote .fq-del:focus-visible,
+.egg-btn:focus-visible,
+.egg-close:focus-visible,
+.social .link:focus-visible,
+.accordion-button:focus-visible,
+.theme-chip:focus-visible,
+.pref-mini:focus-visible {
+    outline: 2px solid rgba(var(--accent-rgb), .85);
+    outline-offset: 2px;
+}
+
+/* ---------- J. 手机端底部停靠区（12/21/44 配套） ---------- */
+@media (max-width: 720px) {
+    /* 菜单键与快捷指令键统一成同尺寸玻璃方钮，水平对齐 */
+    .menu { bottom: 74px; }
+    .munu-button {
+        width: 46px;
+        height: 44px;
+        border-radius: 14px;
+        background: rgba(16, 20, 38, .72);
+        border: 1px solid rgba(255, 255, 255, .13);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .14);
+    }
+    /* 页脚：允许换行居中，不再顶到屏幕边 */
+    .footer .power {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2px 6px;
+        padding: 9px 12px;
+        line-height: 1.6;
+        font-size: .7rem;
+    }
+    .footer .foot-sep { display: none; }
+    .footer .foot-about,
+    .footer .foot-projects { white-space: nowrap; }
+}
+
+/* ---------- K. 减少动态偏好：以上新增动效的一并降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .lib-empty > i { animation: none; }
+    #quick-links.lq-bento .lq-hero:hover .link-card { transform: none; }
+    .hero-stats .hs-item { transition: none; }
+    .mascot, #oml2d-stage { transition: none; }
+}
+
+/* v6.6 补遗：设置盒随内容自适应高度；弹层打开时看板娘让位 */
+.box-wrapper { height: auto; max-height: min(620px, 86vh); }
+body.overlay-open .mascot,
+body.overlay-open #oml2d-stage,
+body.overlay-open #oml2d-menus {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+@media (max-width: 720px) {
+    .box-wrapper { max-height: 88vh; }
+}
+
+/* v6.6 补遗 2：手机端把看板娘的状态条收成一颗小圆钮，竖排文字不再压在磁贴上 */
+@media (max-width: 720px) {
+    body #oml2d-statusBar {
+        right: 8px !important;
+        left: auto !important;
+        top: auto !important;
+        bottom: 226px !important;
+        width: 34px !important;
+        max-width: 34px !important;
+        min-width: 34px !important;
+        height: 34px !important;
+        max-height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: grid !important;
+        place-items: center !important;
+        overflow: hidden !important;
+        opacity: .8 !important;
+        transform: none !important;
+        z-index: 875;
+    }
+    body #oml2d-statusBar > div { display: none !important; }
+    body #oml2d-statusBar svg { width: 16px !important; height: 16px !important; margin: 0 !important; }
+}
+
+/* v6.6 补遗 3：手机端停靠按钮更实一些，压在磁贴上也认得出是按钮 */
+@media (max-width: 720px) {
+    .menu { z-index: 641; }
+    .munu-button {
+        background: rgba(16, 20, 38, .86);
+        border-color: rgba(255, 255, 255, .18);
+    }
+}
+
+/* v6.6 补遗 4：播放列表空态居中，不缩在面板顶上 */
+.music-list-panel .mlp-list:has(> .mlp-empty) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 190px;
+}
+.mlp-empty {
+    padding: 18px 14px;
+    font-size: .76rem;
+    line-height: 1.8;
+    letter-spacing: .04em;
+    color: rgba(244, 246, 255, .56);
+}
+
+/* v6.66 补遗 5（第 12 条）：手机端小萤的气泡收窄并限制三行，不再压住旁边卡片的字 */
+@media (max-width: 720px) {
+    .m-bubble {
+        right: 4px;
+        max-width: 150px;
+        padding: 7px 10px;
+        font-size: .68rem;
+        line-height: 1.55;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+}

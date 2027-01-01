@@ -97,3 +97,26 @@
         );
     } catch (e) {}
 })();
+
+/* 6. 弹层打开时让看板娘自动让位（v6.6）：抽屉 / 设置盒 / 秘密终端 / 快捷指令打开时收起小萤，
+      避免她盖在面板文字上；关闭后自动回来。用 MutationObserver 同步，不改动原有开关逻辑。 */
+(function () {
+    if (!document.body) return;
+    var body = document.body, raf = 0;
+    function sync() {
+        raf = 0;
+        var open = false;
+        ['box', 'more', 'egg-modal', 'cmdk', 'pj-modal'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (el.classList.contains('show') || el.classList.contains('open') || getComputedStyle(el).display !== 'none') open = true;
+        });
+        if (body.classList.contains('overlay-open') !== open) body.classList.toggle('overlay-open', open);
+    }
+    function queue() { if (!raf) raf = requestAnimationFrame(sync); }
+    try {
+        new MutationObserver(queue).observe(body, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
+    } catch (e) {}
+    window.addEventListener('resize', queue, { passive: true });
+    sync();
+})();

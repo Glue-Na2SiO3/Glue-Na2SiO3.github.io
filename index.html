@@ -223,7 +223,7 @@
                                         <div class="music-list-panel" id="music-list-panel" aria-hidden="true">
                                             <div class="mlp-head"><i class="fa-solid fa-list-ul"></i><span>播放列表</span><button type="button" id="music-list-close" aria-label="关闭列表"><i class="fa-solid fa-xmark"></i></button></div>
                                             <div class="mlp-list" id="music-list"></div>
-                                            <div class="mlp-foot">歌单来自云端曲库（Meting · 网易云歌单）· 站内直接播放，自动循环</div>
+                                            <div class="mlp-foot" id="mlp-foot">你的网易云红心歌单 · 云端自动核对，点开即播</div>
                                         </div>
                                     </div>
                                 </div>
@@ -301,7 +301,7 @@
                                         <span class="lc-body">
                                             <span class="link-name" id="link-name-3">音乐</span>
                                             <span class="link-sub" aria-hidden="true">Radio</span>
-                                            <span class="lc-desc">秋萤电台 · 云端曲库循环</span>
+                                            <span class="lc-desc">我的红心 · 云端同步循环</span>
                                             <span class="lc-eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>
                                         </span>
                                     </div>
@@ -510,7 +510,7 @@
                             <div class="img-title">
                                 <span class="img-title-big" id="logo-title-other">秋萤野马</span>
                                 <span class="img-text" id="logo-title-other-small">.io</span><br>
-                                <span class="version">&nbsp;v&nbsp;6.4</span>
+                                <span class="version">&nbsp;v&nbsp;6.5</span>
                                 <a href="https://github.com/Glue-Na2SiO3/Glue-Na2SiO3.github.io" target="_blank" rel="noopener" aria-label="GitHub 源码"><i class="fa-brands fa-github"></i></a>
                             </div>
                             <div class="accordion" id="accordion">
@@ -538,8 +538,12 @@
                                     <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
                                         <div class="accordion-body">
                                             <div class="upnote">
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.5 电台新增「我的红心」：云端同步你的网易云喜欢，点开就播、不跳转</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.5 红心自动核对：每 3 分钟与回到标签页时各查一次，新歌自动补到列表最前</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.5 再点一次「我的红心」或曲库标题的转圈按钮，可立刻手动核对云端红心</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.5 红心歌单自动跳过会员/版权受限曲目，并保留上次听到的那一首</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.4 网站列表重排为「星图 Bento」：非对称磁贴，百宝箱与音乐成为两张主卡</span>
-                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.4 看板娘接入多款 Live2D 款式：仙狐 / 日和 / 春野 / 猫耳 / 米团 / 小汪 随时可换</span>
+                                                <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.4 看板娘接入多款 Live2D 款式：仙狐 / 日和 / 春野 / 魔女 / 雪团 / 小汪 随时可换</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.4 设置面板新增「看板娘款式 · 换一只」，快捷指令与秘密终端同步支持</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.4 新增星图彩蛋、顶部阅读星轨、离开标签页时的小萤守候与控制台签名</span>
                                                 <span class="uptext"><i class="fa-solid fa-circle-plus"></i>&nbsp;v6.4 音乐主卡新增黑胶、直播灯、ON AIR 与均衡器律动，电台开播时联动</span>
@@ -679,6 +683,7 @@
                 <li><span>给看板娘换一款造型</span><kbd>状态栏菜单</kbd></li>
                 <li><span>页面里输入星图咒语</span><kbd>starmap</kbd></li>
                 <li><span>双击「网站列表」标题</span><kbd>星图 × 2</kbd></li>
+                <li><span>电台里再点一次「我的红心」</span><kbd>立即核对红心</kbd></li>
                 <li><span>随时唤出本面板</span><kbd>?</kbd></li>
                 <li><span>唤出快捷指令面板</span><kbd>Ctrl / ⌘ + K</kbd></li>
             </ul>
